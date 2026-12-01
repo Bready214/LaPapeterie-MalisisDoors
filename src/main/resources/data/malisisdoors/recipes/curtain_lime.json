@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AA",
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:lime_wool"
+    }
+  },
+  "result": {
+    "item": "malisisdoors:curtain_lime",
+    "count": 3
+  }
+}

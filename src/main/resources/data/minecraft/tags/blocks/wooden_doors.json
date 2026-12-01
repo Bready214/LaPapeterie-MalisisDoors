@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "malisisdoors:oak_door",
+    "malisisdoors:spruce_door",
+    "malisisdoors:birch_door",
+    "malisisdoors:jungle_door",
+    "malisisdoors:acacia_door",
+    "malisisdoors:dark_oak_door",
+    "malisisdoors:mangrove_door",
+    "malisisdoors:cherry_door",
+    "malisisdoors:bamboo_door",
+    "malisisdoors:crimson_door",
+    "malisisdoors:warped_door"
+  ]
+}

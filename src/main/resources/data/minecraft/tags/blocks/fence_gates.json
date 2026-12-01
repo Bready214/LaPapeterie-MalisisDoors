@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "malisisdoors:oak_fence_gate",
+    "malisisdoors:spruce_fence_gate",
+    "malisisdoors:birch_fence_gate",
+    "malisisdoors:jungle_fence_gate",
+    "malisisdoors:acacia_fence_gate",
+    "malisisdoors:dark_oak_fence_gate",
+    "malisisdoors:mangrove_fence_gate",
+    "malisisdoors:cherry_fence_gate",
+    "malisisdoors:bamboo_fence_gate",
+    "malisisdoors:crimson_fence_gate",
+    "malisisdoors:warped_fence_gate",
+    "malisisdoors:camo_fence_gate"
+  ]
+}

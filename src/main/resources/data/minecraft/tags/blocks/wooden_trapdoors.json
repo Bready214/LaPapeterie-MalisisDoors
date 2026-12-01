@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "malisisdoors:oak_trapdoor",
+    "malisisdoors:spruce_trapdoor",
+    "malisisdoors:birch_trapdoor",
+    "malisisdoors:jungle_trapdoor",
+    "malisisdoors:acacia_trapdoor",
+    "malisisdoors:dark_oak_trapdoor",
+    "malisisdoors:mangrove_trapdoor",
+    "malisisdoors:cherry_trapdoor",
+    "malisisdoors:bamboo_trapdoor",
+    "malisisdoors:crimson_trapdoor",
+    "malisisdoors:warped_trapdoor"
+  ]
+}

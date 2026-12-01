@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "malisisdoors:item/forcefielditem"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "malisisdoors:state": 0.25
+      },
+      "model": "malisisdoors:item/forcefield_controller_yellow"
+    },
+    {
+      "predicate": {
+        "malisisdoors:state": 0.5
+      },
+      "model": "malisisdoors:item/forcefield_controller_red"
+    },
+    {
+      "predicate": {
+        "malisisdoors:state": 0.75
+      },
+      "model": "malisisdoors:item/forcefield_controller_green"
+    }
+  ]
+}

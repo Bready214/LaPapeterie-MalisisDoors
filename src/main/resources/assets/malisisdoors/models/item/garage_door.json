@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "malisisdoors:block/garage_door",
+    "side": "malisisdoors:block/garage_door_top"
+  }
+}
