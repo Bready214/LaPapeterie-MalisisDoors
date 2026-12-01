@@ -7,7 +7,7 @@ Portage 1.20.1 de MalisisDoors (Ordinastie, MIT) : portes animees, portes coulis
 | Minecraft | 1.20.1 |
 | Loader | Forge 47.x |
 | Version | 1.0.0 |
-| Auteurs | Ordinastie (original), port 1.20.1 par chopa |
+| Auteurs | Ordinastie (original), port 1.20.1 par Bready |
 
 ## Installation
 
