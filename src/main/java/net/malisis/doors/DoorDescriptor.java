@@ -21,6 +21,8 @@ public class DoorDescriptor
 
 	/** Textures : front upper/lower, side strips (nullable = vanilla style edges). */
 	public ResourceLocation upperTexture, lowerTexture, sideTexture;
+	/** 3D model (obj/<model>.obj textured with block/<model>) drawn instead of the flat door, null for a flat door. */
+	public String model;
 
 	protected IDoorMovement movement;
 	protected IDoorSound sound;
@@ -51,6 +53,7 @@ public class DoorDescriptor
 		d.upperTexture = upperTexture;
 		d.lowerTexture = lowerTexture;
 		d.sideTexture = sideTexture;
+		d.model = model;
 		d.translucent = translucent;
 		CompoundTag tag = new CompoundTag();
 		writeNBT(tag);
@@ -71,6 +74,13 @@ public class DoorDescriptor
 	{
 		return textures(MalisisDoors.rl("block/" + name + "_upper"), MalisisDoors.rl("block/" + name + "_lower"),
 				MalisisDoors.rl("block/" + name + "_side"));
+	}
+
+	/** 3D door : obj/<name>.obj textured with block/<name> (the texture is also used for the break particles). */
+	public DoorDescriptor model(String name)
+	{
+		model = name;
+		return textures(MalisisDoors.rl("block/" + name), MalisisDoors.rl("block/" + name), null);
 	}
 
 	public DoorDescriptor movement(String id)

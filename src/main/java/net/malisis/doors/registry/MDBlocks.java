@@ -59,6 +59,7 @@ public final class MDBlocks
 
 	public static final RegistryObject<MDoorBlock> WOOD_SLIDING_DOOR, IRON_SLIDING_DOOR, JAIL_DOOR, LABORATORY_DOOR, FACTORY_DOOR, SHOJI_DOOR;
 	public static final RegistryObject<MDoorBlock> SALOON_DOOR, VERTICAL_HATCH, CUSTOM_DOOR;
+	public static final RegistryObject<MDoorBlock> ENTRANCE_DOOR, INTERIOR_DOOR, GLASS_DOOR, METAL_DOOR, CHALET_DOOR;
 	public static final RegistryObject<MTrapDoorBlock> SLIDING_TRAPDOOR;
 	public static final RegistryObject<MFenceGateBlock> CAMO_FENCE_GATE;
 	public static final RegistryObject<GarageDoorBlock> GARAGE_DOOR;
@@ -150,6 +151,18 @@ public final class MDBlocks
 				new DoorDescriptor().movement("sliding_split_door").sound("pneumatic_door").openingTime(12).textures("factory_door"));
 		SHOJI_DOOR = modDoor("shoji_door", doorProps(MapColor.WOOD, 1, SoundType.WOOL).ignitedByLava(), BlockSetType.OAK,
 				new DoorDescriptor().movement("sliding_door").sound("shoji_door").openingTime(20).textures("shoji_door").translucent());
+
+		//La Papeterie : portes réalistes en 3D (tools/gen_realistic_doors.js)
+		ENTRANCE_DOOR = modDoor("entrance_door", wood(3.5F), BlockSetType.OAK,
+				new DoorDescriptor().sound("vanilla_door").openingTime(9).model("entrance_door"));
+		INTERIOR_DOOR = modDoor("interior_door", doorProps(MapColor.SNOW, 2.5F, SoundType.WOOD).instrument(NoteBlockInstrument.BASS).ignitedByLava(),
+				BlockSetType.OAK, new DoorDescriptor().sound("vanilla_door").openingTime(8).model("interior_door"));
+		GLASS_DOOR = modDoor("glass_door", metal(3), BlockSetType.IRON,
+				new DoorDescriptor().sound("iron_door").openingTime(9).model("glass_door"));
+		METAL_DOOR = modDoor("metal_door", metal(5), BlockSetType.IRON,
+				new DoorDescriptor().sound("iron_door").openingTime(10).model("metal_door"));
+		CHALET_DOOR = modDoor("chalet_door", wood(3), BlockSetType.SPRUCE,
+				new DoorDescriptor().sound("vanilla_door").openingTime(10).model("chalet_door"));
 
 		for (DyeColor color : DyeColor.values())
 		{

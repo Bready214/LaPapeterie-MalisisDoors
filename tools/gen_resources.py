@@ -71,6 +71,10 @@ blocks.update({
     'forcefield': md('block/forcefield'),
     'multiblock_part': mc('block/iron_block'),
 })
+# portes réalistes 3D (modèle obj + texture générés par tools/gen_realistic_doors.js)
+REALISTIC = ['entrance_door', 'interior_door', 'glass_door', 'metal_door', 'chalet_door']
+for n in REALISTIC:
+    blocks[n] = md('block/' + n)
 for c in COLORS:
     tex = 'silver' if c == 'light_gray' else c
     blocks['curtain_' + c] = md('block/curtains/curtain_%s_lower' % tex)
@@ -111,6 +115,8 @@ for n, tex in {'wood_sliding_door': 'sliding_door_wood', 'iron_sliding_door': 's
                'saloon_door': 'saloon_door', 'carriage_door': 'carriage_door_item', 'medieval_door': 'medieval_door_item',
                'rusty_hatch': 'rusty_hatch_item'}.items():
     generated(n, md('item/' + tex))
+for n in REALISTIC:
+    generated(n, md('item/' + n))
 for c in COLORS:
     tex = 'silver' if c == 'light_gray' else c
     generated('curtain_' + c, md('item/curtains/curtain_' + tex))
@@ -164,10 +170,10 @@ write(os.path.join(ASSETS, 'font', 'digital.json'),
 TAGS = os.path.join(DATA, 'minecraft', 'tags', 'blocks')
 wood_blocks = [md(w + s) for w in WOODS for s in ['_door', '_trapdoor', '_fence_gate']] + [
     md(n) for n in ['wood_sliding_door', 'shoji_door', 'saloon_door', 'custom_door', 'camo_fence_gate', 'garage_door', 'carriage_door',
-                    'medieval_door'] + ['curtain_' + c for c in COLORS] + ['big_door_%s_3x3' % b for b in BIG3[:6]]]
+                    'medieval_door', 'entrance_door', 'interior_door', 'chalet_door'] + ['curtain_' + c for c in COLORS] + ['big_door_%s_3x3' % b for b in BIG3[:6]]]
 metal_blocks = [md(n) for n in ['iron_door', 'iron_trapdoor', 'iron_sliding_door', 'jail_door', 'laboratory_door', 'factory_door',
                                 'vertical_hatch', 'sliding_trapdoor', 'rusty_hatch', 'rusty_ladder', 'hitech_door', 'door_factory',
-                                'big_door_iron_3x3', 'big_door_rusty_3x3']]
+                                'big_door_iron_3x3', 'big_door_rusty_3x3', 'glass_door', 'metal_door']]
 write(os.path.join(TAGS, 'mineable', 'axe.json'), {'replace': False, 'values': wood_blocks})
 write(os.path.join(TAGS, 'mineable', 'pickaxe.json'), {'replace': False, 'values': metal_blocks})
 write(os.path.join(TAGS, 'climbable.json'), {'replace': False, 'values': [md('rusty_ladder')]})
@@ -215,6 +221,13 @@ shaped('saloon_door', ['AA', 'BB', 'AA'], {'A': '#minecraft:planks', 'B': mc('st
 shaped('shoji_door', ['AB', 'AB', 'AB'], {'A': '#minecraft:planks', 'B': mc('paper')}, md('shoji_door'), 3)
 shaped('sliding_trapdoor', ['ABB', 'ABB'], {'A': mc('gold_ingot'), 'B': md('iron_sliding_door')}, md('sliding_trapdoor'))
 shaped('vertical_hatch', ['AA ', 'AAA', 'AA '], {'A': mc('iron_ingot')}, md('vertical_hatch'))
+shaped('entrance_door', ['AA', 'AB', 'AA'], {'A': '#minecraft:planks', 'B': mc('gold_nugget')}, md('entrance_door'), 2)
+shaped('interior_door', ['AC', 'AB', 'AA'], {'A': '#minecraft:planks', 'B': mc('iron_nugget'), 'C': mc('white_dye')},
+       md('interior_door'), 2)
+shaped('glass_door', ['AB', 'AB', 'AC'], {'A': mc('iron_ingot'), 'B': '#forge:glass/colorless', 'C': mc('iron_nugget')},
+       md('glass_door'), 2)
+shaped('metal_door', ['AA', 'AB', 'AA'], {'A': mc('iron_ingot'), 'B': '#forge:glass_panes/colorless'}, md('metal_door'), 2)
+shaped('chalet_door', ['AA', 'AB', 'AA'], {'A': mc('spruce_planks'), 'B': mc('iron_ingot')}, md('chalet_door'), 2)
 for c in COLORS:
     shaped('curtain_' + c, ['AA', 'AA', 'AA'], {'A': mc(c + '_wool')}, md('curtain_' + c), 3)
 
@@ -244,6 +257,11 @@ for id_, e, f in [
     ('factory_door', 'Factory Door', "Porte d'usine"),
     ('shoji_door', 'Shoji Door', 'Porte shoji'),
     ('saloon_door', 'Saloon Door', 'Porte de saloon'),
+    ('entrance_door', 'Front Door', "Porte d'entrée"),
+    ('interior_door', 'Interior Door', 'Porte intérieure'),
+    ('glass_door', 'Glass Shop Door', 'Porte vitrée'),
+    ('metal_door', 'Building Door', "Porte d'immeuble"),
+    ('chalet_door', 'Chalet Door', 'Porte de chalet'),
     ('vertical_hatch', 'Reinforced Door', 'Porte renforcée'),
     ('custom_door', 'Custom Door', 'Porte personnalisée'),
     ('sliding_trapdoor', 'Sliding Trapdoor', 'Trappe coulissante'),
