@@ -73,7 +73,7 @@ public final class DoorKeys
 			if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK)
 				return;
 			DoorBlockEntity te = MDoorBlock.getDoor(mc.level, hit.getBlockPos());
-			if (!MDoorBlock.isHandDoor(te))
+			if (lock ? !MDoorBlock.isHandDoor(te) : !MDoorBlock.isKnockable(te))
 				return;
 			if (!lock)
 				mc.player.swing(InteractionHand.MAIN_HAND);

@@ -90,6 +90,15 @@ public class MDoorBlock extends DoorBlock implements EntityBlock, IDescriptorPro
 		return desc.getRedstoneBehavior() != RedstoneBehavior.REDSTONE_ONLY && desc.getMovement() != null && !desc.getMovement().isSpecial();
 	}
 
+	/** Doors that can be knocked on : every door except curtains and special doors (iron doors included). */
+	public static boolean isKnockable(DoorBlockEntity te)
+	{
+		if (te == null || !(te.getBlockState().getBlock() instanceof MDoorBlock))
+			return false;
+		DoorDescriptor desc = te.getDescriptor();
+		return desc.getMovement() != null && !desc.getMovement().isSpecial();
+	}
+
 	public static DoorBlockEntity getDoor(BlockGetter level, BlockPos pos)
 	{
 		BlockState state = level.getBlockState(pos);

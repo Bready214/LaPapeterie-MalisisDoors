@@ -44,7 +44,7 @@ public final class DoorLocks
 	//#region Knock
 	public static void knock(ServerPlayer player, DoorBlockEntity te, BlockPos pos)
 	{
-		if (!MDoorBlock.isHandDoor(te))
+		if (!MDoorBlock.isKnockable(te))
 			return;
 		ServerLevel level = player.serverLevel();
 		long now = level.getGameTime();
