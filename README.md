@@ -20,10 +20,10 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 
 - [Fonctionnalités](#-fonctionnalités)
 - [Installation](#-installation)
-- [Portes et mécanismes](#-portes-et-mécanismes)
-- [Configuration](#-configuration)
+- [Prise en main](#-prise-en-main)
+- [Commandes et configuration](#-commandes-et-configuration)
 - [Compiler depuis les sources](#-compiler-depuis-les-sources)
-- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
 - [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
@@ -46,7 +46,7 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 
 **Aucune dépendance à MalisisCore n’est déclarée pour ce portage 1.20.1.** Ne confondez pas ce projet avec les anciennes sources Malisis’ Doors pour Minecraft 1.12.2.
 
-## 🎮 Portes et mécanismes
+## 🎮 Prise en main
 
 - Interagissez avec les portes en jeu pour les ouvrir ou les fermer, lorsque leur comportement ne les contrôle pas par redstone ou par une autre option.
 - Utilisez la **fabrique à portes** pour créer et régler des portes compatibles avec son interface.
@@ -57,7 +57,9 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 - Dans la fabrique, en mode « Modifier », les réglages de la porte placée sont repris comme point de départ.
 - Les blocs multiblocs doivent être placés et conservés conformément à leur structure en jeu.
 
-## ⚙️ Configuration
+## 💬 Commandes et configuration
+
+Le mod n'ajoute aucune commande : les portes et mécanismes se règlent dans leurs interfaces en jeu.
 
 Le mod propose une configuration commune Forge :
 
@@ -81,7 +83,7 @@ Prérequis : **JDK 17**.
 
 Le JAR est généré dans `build/libs/`.
 
-## 🧩 Mods de la suite « La Papeterie »
+## 🧩 La suite La Papeterie
 
 La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
 
