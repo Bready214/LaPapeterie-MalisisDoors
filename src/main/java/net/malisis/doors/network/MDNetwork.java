@@ -2,6 +2,7 @@ package net.malisis.doors.network;
 
 import java.util.function.Supplier;
 
+import net.malisis.doors.DoorLocks;
 import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.blockentity.DoorBlockEntity;
 import net.malisis.doors.blockentity.DoorFactoryBlockEntity;
@@ -28,6 +29,7 @@ public final class MDNetwork
 		CHANNEL.registerMessage(id++, DoorFactoryInfos.class, DoorFactoryInfos::encode, DoorFactoryInfos::decode, DoorFactoryInfos::handle);
 		CHANNEL.registerMessage(id++, CreateDoor.class, CreateDoor::encode, CreateDoor::decode, CreateDoor::handle);
 		CHANNEL.registerMessage(id++, Digicode.class, Digicode::encode, Digicode::decode, Digicode::handle);
+		CHANNEL.registerMessage(id++, DoorAction.class, DoorAction::encode, DoorAction::decode, DoorAction::handle);
 	}
 
 	private static boolean canReach(ServerPlayer player, BlockPos pos)
@@ -118,6 +120,38 @@ public final class MDNetwork
 				DoorBlockEntity te = MDoorBlock.getDoor(player.level(), m.pos);
 				if (te != null && te.getDescriptor().hasCode() && te.getDescriptor().getCode().equals(m.code))
 					te.open();
+			});
+			ctx.get().setPacketHandled(true);
+		}
+	}
+
+	/** Client → server : knock on a door, or lock / unlock it with its key (key bindings). */
+	public record DoorAction(BlockPos pos, boolean lock)
+	{
+		public static void encode(DoorAction m, FriendlyByteBuf buf)
+		{
+			buf.writeBlockPos(m.pos);
+			buf.writeBoolean(m.lock);
+		}
+
+		public static DoorAction decode(FriendlyByteBuf buf)
+		{
+			return new DoorAction(buf.readBlockPos(), buf.readBoolean());
+		}
+
+		public static void handle(DoorAction m, Supplier<NetworkEvent.Context> ctx)
+		{
+			ctx.get().enqueueWork(() -> {
+				ServerPlayer player = ctx.get().getSender();
+				if (!canReach(player, m.pos) || player.isSpectator())
+					return;
+				DoorBlockEntity te = MDoorBlock.getDoor(player.level(), m.pos);
+				if (te == null)
+					return;
+				if (m.lock)
+					DoorLocks.toggleLock(player, te);
+				else
+					DoorLocks.knock(player, te, m.pos);
 			});
 			ctx.get().setPacketHandled(true);
 		}

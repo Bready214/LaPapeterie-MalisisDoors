@@ -49,6 +49,9 @@ public class DoorBlockEntity extends BlockEntity
 	protected long startTick;
 	protected boolean centered;
 	protected boolean powered;
+	/** Lock cut by a door key (null : no lock yet) and whether the door is locked. */
+	protected String lockId;
+	protected boolean locked;
 	protected BooleanProperty openProperty = BlockStateProperties.OPEN;
 
 	public DoorBlockEntity(BlockPos pos, BlockState blockState)
@@ -155,6 +158,44 @@ public class DoorBlockEntity extends BlockEntity
 	{
 		return powered;
 	}
+
+	public String getLockId()
+	{
+		return lockId;
+	}
+
+	public boolean isLocked()
+	{
+		return locked;
+	}
+
+	/** Cuts the lock of this door (and of its double door). */
+	public void setLockId(String lockId)
+	{
+		this.lockId = lockId;
+		sync();
+		DoorBlockEntity te = getDoubleDoor();
+		if (te != null && te.lockId == null)
+		{
+			te.lockId = lockId;
+			te.sync();
+		}
+	}
+
+	/** Locks or unlocks this door (and its double door when it uses the same lock) : a door being locked is closed first. */
+	public void setLocked(boolean locked)
+	{
+		DoorBlockEntity te = getDoubleDoor();
+		if (locked)
+			close();
+		this.locked = locked;
+		sync();
+		if (te != null && lockId != null && lockId.equals(te.lockId))
+		{
+			te.locked = locked;
+			te.sync();
+		}
+	}
 	//#end
 
 	//#region Redstone / centering
@@ -243,7 +284,7 @@ public class DoorBlockEntity extends BlockEntity
 
 	public boolean open()
 	{
-		if (state == DoorState.OPENING || state == DoorState.OPENED)
+		if (locked || state == DoorState.OPENING || state == DoorState.OPENED)
 			return false;
 		setDoorState(DoorState.OPENING);
 		DoorBlockEntity te = getDoubleDoor();
@@ -400,6 +441,8 @@ public class DoorBlockEntity extends BlockEntity
 		descriptor = tag.contains("descriptor") ? new DoorDescriptor(tag.getCompound("descriptor")) : null;
 		centered = tag.getBoolean("centered");
 		powered = tag.getBoolean("powered");
+		lockId = tag.contains("lockId") ? tag.getString("lockId") : null;
+		locked = tag.getBoolean("locked");
 		DoorState newState = DoorState.values()[Math.floorMod(tag.getInt("state"), DoorState.values().length)];
 		if (level != null && level.isClientSide)
 		{
@@ -432,6 +475,9 @@ public class DoorBlockEntity extends BlockEntity
 		tag.putInt("state", state.ordinal());
 		tag.putBoolean("centered", centered);
 		tag.putBoolean("powered", powered);
+		if (lockId != null)
+			tag.putString("lockId", lockId);
+		tag.putBoolean("locked", locked);
 	}
 
 	@Override

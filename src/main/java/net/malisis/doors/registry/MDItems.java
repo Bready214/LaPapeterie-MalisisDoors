@@ -10,6 +10,7 @@ import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.MDoorBlock;
 import net.malisis.doors.item.CustomDoorItem;
+import net.malisis.doors.item.DoorKeyItem;
 import net.malisis.doors.item.ForcefieldItem;
 import net.malisis.doors.item.MDoorItem;
 import net.malisis.doors.item.RenderedItem;
@@ -37,6 +38,7 @@ public final class MDItems
 	public static final RegistryObject<Item> ENTRANCE_DOOR, INTERIOR_DOOR, GLASS_DOOR, METAL_DOOR, CHALET_DOOR;
 	public static final RegistryObject<Item> SALOON_DOOR, VERTICAL_HATCH, CUSTOM_DOOR, SLIDING_TRAPDOOR, CAMO_FENCE_GATE, GARAGE_DOOR;
 	public static final RegistryObject<Item> RUSTY_HATCH, RUSTY_LADDER, RUSTY_HANDLE, HITECH_DOOR, FORCEFIELD_CONTROLLER, DOOR_FACTORY;
+	public static final RegistryObject<Item> DOOR_KEY, DOORBELL;
 	public static final List<RegistryObject<Item>> CURTAINS = new ArrayList<>();
 	public static final Map<BigDoorBlock.Type, RegistryObject<Item>> BIG_DOORS = new EnumMap<>(BigDoorBlock.Type.class);
 
@@ -100,6 +102,9 @@ public final class MDItems
 		FORCEFIELD_CONTROLLER = ITEMS.register("forcefield_controller", () -> new ForcefieldItem(new Item.Properties()));
 		TAB.add(FORCEFIELD_CONTROLLER);
 		DOOR_FACTORY = block("door_factory", MDBlocks.DOOR_FACTORY, true);
+		DOOR_KEY = ITEMS.register("door_key", () -> new DoorKeyItem(new Item.Properties().stacksTo(16)));
+		TAB.add(DOOR_KEY);
+		DOORBELL = block("doorbell", MDBlocks.DOORBELL, true);
 	}
 
 	private MDItems()

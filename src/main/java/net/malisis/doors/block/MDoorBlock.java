@@ -13,6 +13,9 @@ import net.malisis.doors.movement.IDoorMovement;
 import net.malisis.doors.registry.MDBlockEntities;
 import net.malisis.doors.util.AABBUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -78,6 +81,15 @@ public class MDoorBlock extends DoorBlock implements EntityBlock, IDescriptorPro
 		return state.getBlock() instanceof DoorBlock && state.getValue(HALF) == DoubleBlockHalf.UPPER;
 	}
 
+	/** Doors opened by hand (not redstone only, not curtains or special doors) : they can be knocked on and locked with a key. */
+	public static boolean isHandDoor(DoorBlockEntity te)
+	{
+		if (te == null || !(te.getBlockState().getBlock() instanceof MDoorBlock))
+			return false;
+		DoorDescriptor desc = te.getDescriptor();
+		return desc.getRedstoneBehavior() != RedstoneBehavior.REDSTONE_ONLY && desc.getMovement() != null && !desc.getMovement().isSpecial();
+	}
+
 	public static DoorBlockEntity getDoor(BlockGetter level, BlockPos pos)
 	{
 		BlockState state = level.getBlockState(pos);
@@ -137,6 +149,16 @@ public class MDoorBlock extends DoorBlock implements EntityBlock, IDescriptorPro
 		if (te == null)
 			return InteractionResult.sidedSuccess(level.isClientSide);
 
+		if (te.isLocked())
+		{
+			if (!level.isClientSide)
+			{
+				level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8F, 1.2F);
+				player.displayClientMessage(Component.translatable("message.malisisdoors.locked"), true);
+			}
+			return InteractionResult.sidedSuccess(level.isClientSide);
+		}
+
 		DoorDescriptor desc = te.getDescriptor();
 		if (desc.hasCode() && !te.isOpened())
 		{
@@ -172,7 +194,7 @@ public class MDoorBlock extends DoorBlock implements EntityBlock, IDescriptorPro
 		if (te == null)
 			return;
 		DoorDescriptor desc = te.getDescriptor();
-		if (desc.hasCode() || desc.getRedstoneBehavior() == RedstoneBehavior.REDSTONE_ONLY)
+		if (te.isLocked() || desc.hasCode() || desc.getRedstoneBehavior() == RedstoneBehavior.REDSTONE_ONLY)
 			return;
 		if (desc.getRedstoneBehavior() == RedstoneBehavior.REDSTONE_LOCK && te.isPowered())
 			return;

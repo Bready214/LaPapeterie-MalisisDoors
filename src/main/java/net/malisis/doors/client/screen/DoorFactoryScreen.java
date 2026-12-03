@@ -5,8 +5,11 @@ import java.util.List;
 
 import org.lwjgl.glfw.GLFW;
 
+import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.DoorDescriptor.RedstoneBehavior;
 import net.malisis.doors.DoorRegistry;
+import net.malisis.doors.block.IDescriptorProvider;
+import net.malisis.doors.block.MDoorBlock;
 import net.malisis.doors.blockentity.DoorFactoryBlockEntity;
 import net.malisis.doors.menu.DoorFactoryMenu;
 import net.malisis.doors.network.MDNetwork;
@@ -20,6 +23,8 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Door Factory screen (port of DoorFactoryGui) : properties and digicode on the left, materials on the right.
@@ -39,6 +44,8 @@ public class DoorFactoryScreen extends AbstractContainerScreen<DoorFactoryMenu>
 	private EditBox tfOpenTime, tfAutoClose;
 	private Button btnCreate, btnMode, tabProps, tabDigicode;
 	private DigicodePad pad;
+	/** Door currently in the edit slot : its own settings are loaded when it changes. */
+	private ItemStack lastEdited = ItemStack.EMPTY;
 
 	public DoorFactoryScreen(DoorFactoryMenu menu, Inventory inv, Component title)
 	{
@@ -155,6 +162,7 @@ public class DoorFactoryScreen extends AbstractContainerScreen<DoorFactoryMenu>
 
 		btnMode = addRenderableWidget(Button.builder(modeText(), b -> {
 			isCreate = !isCreate;
+			lastEdited = ItemStack.EMPTY;
 			b.setMessage(modeText());
 			btnCreate.setMessage(createText());
 			send();
@@ -164,6 +172,38 @@ public class DoorFactoryScreen extends AbstractContainerScreen<DoorFactoryMenu>
 				.bounds(x + 8, y + DoorFactoryMenu.OUT_Y - 1, 90, 18).build());
 
 		setTab(digicodeTab);
+	}
+
+	@Override
+	protected void containerTick()
+	{
+		super.containerTick();
+		ItemStack stack = menu.slots.get(DoorFactoryBlockEntity.EDIT).getItem();
+		if (ItemStack.isSameItemSameTags(stack, lastEdited))
+			return;
+		lastEdited = stack.copy();
+		if (isCreate || stack.isEmpty())
+			return;
+		//edit mode : start from the settings of the door being edited instead of the last ones used in the factory
+		DoorDescriptor desc = null;
+		if (stack.getTag() != null && stack.getTag().contains(MDoorBlock.DOOR_TAG))
+			desc = new DoorDescriptor(stack.getTag().getCompound(MDoorBlock.DOOR_TAG));
+		else if (stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof IDescriptorProvider p)
+			desc = p.getDescriptor();
+		if (desc == null)
+			return;
+		if (desc.getMovement() != null && !desc.getMovement().isSpecial())
+			movement = DoorRegistry.getId(desc.getMovement());
+		if (desc.getSound() != null)
+			sound = DoorRegistry.getId(desc.getSound());
+		openTime = desc.getOpeningTime();
+		autoCloseTime = desc.getAutoCloseTime();
+		redstone = desc.getRedstoneBehavior();
+		doubleDoor = desc.isDoubleDoor();
+		proximity = desc.hasProximityDetection();
+		code = desc.getCode();
+		send();
+		rebuildWidgets();
 	}
 
 	private Component modeText()

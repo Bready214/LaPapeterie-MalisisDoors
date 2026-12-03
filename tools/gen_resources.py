@@ -173,7 +173,7 @@ wood_blocks = [md(w + s) for w in WOODS for s in ['_door', '_trapdoor', '_fence_
                     'medieval_door', 'entrance_door', 'interior_door', 'chalet_door'] + ['curtain_' + c for c in COLORS] + ['big_door_%s_3x3' % b for b in BIG3[:6]]]
 metal_blocks = [md(n) for n in ['iron_door', 'iron_trapdoor', 'iron_sliding_door', 'jail_door', 'laboratory_door', 'factory_door',
                                 'vertical_hatch', 'sliding_trapdoor', 'rusty_hatch', 'rusty_ladder', 'hitech_door', 'door_factory',
-                                'big_door_iron_3x3', 'big_door_rusty_3x3', 'glass_door', 'metal_door']]
+                                'big_door_iron_3x3', 'big_door_rusty_3x3', 'glass_door', 'metal_door', 'doorbell']]
 write(os.path.join(TAGS, 'mineable', 'axe.json'), {'replace': False, 'values': wood_blocks})
 write(os.path.join(TAGS, 'mineable', 'pickaxe.json'), {'replace': False, 'values': metal_blocks})
 write(os.path.join(TAGS, 'climbable.json'), {'replace': False, 'values': [md('rusty_ladder')]})
@@ -336,6 +336,48 @@ en['gui.malisisdoors.digicode'] = 'Digicode'
 fr['gui.malisisdoors.digicode'] = 'Digicode'
 en['tooltip.malisisdoors.digicode'] = 'Protected by a code'
 fr['tooltip.malisisdoors.digicode'] = 'Protégée par un code'
+
+# ---------------------------------------------------------------- door key and doorbell (textures : tools/gen_door_extras.js)
+bell_face = lambda uv: {'uv': uv, 'texture': '#bell'}
+write(os.path.join(ASSETS, 'models', 'block', 'doorbell.json'), {
+    'parent': 'minecraft:block/block', 'textures': {'bell': md('block/doorbell'), 'particle': md('block/doorbell')}, 'elements': [
+        {'from': [5.5, 4, 15], 'to': [10.5, 12, 16], 'faces': {'north': bell_face([0, 0, 5, 8]), 'east': bell_face([12, 0, 13, 8]),
+                                                              'west': bell_face([13, 0, 14, 8]), 'up': bell_face([0, 8, 5, 9]),
+                                                              'down': bell_face([0, 8, 5, 9])}},
+        {'from': [7, 8, 14], 'to': [9, 10, 15], 'faces': {'north': bell_face([8, 0, 10, 2]), 'east': bell_face([8, 0, 9, 2]),
+                                                          'west': bell_face([9, 0, 10, 2]), 'up': bell_face([8, 0, 10, 1]),
+                                                          'down': bell_face([8, 1, 10, 2])}}]})
+write(os.path.join(ASSETS, 'blockstates', 'doorbell.json'), {'variants': {
+    'facing=north': {'model': md('block/doorbell')}, 'facing=east': {'model': md('block/doorbell'), 'y': 90},
+    'facing=south': {'model': md('block/doorbell'), 'y': 180}, 'facing=west': {'model': md('block/doorbell'), 'y': 270}}})
+generated('doorbell', md('item/doorbell'))
+generated('door_key', md('item/door_key'))
+for n, ing in [('door_key', ['iron_nugget', 'iron_nugget', 'gold_nugget']), ('doorbell', ['stone_button', 'redstone', 'gold_nugget'])]:
+    write(os.path.join(REC, n + '.json'), {'type': 'minecraft:crafting_shapeless', 'ingredients': [{'item': mc(i)} for i in ing],
+                                           'result': {'item': md(n)}})
+extras = {
+    "block.malisisdoors.doorbell": ("Doorbell", "Sonnette"),
+    "item.malisisdoors.doorbell": ("Doorbell", "Sonnette"),
+    "item.malisisdoors.door_key": ("Door Key", "Clé de porte"),
+    "key.categories.malisisdoors": ("Malisis' Doors", "Malisis' Doors"),
+    "key.malisisdoors.knock": ("Knock on a door", "Toquer à la porte"),
+    "key.malisisdoors.lock": ("Lock / unlock a door (with its key)", "Verrouiller / déverrouiller la porte (avec sa clé)"),
+    "tooltip.malisisdoors.key_blank": ("Blank: use it on a door to cut it", "Vierge : utilise-la sur une porte pour la tailler"),
+    "tooltip.malisisdoors.key_door": ("Door at %s", "Porte en %s"),
+    "tooltip.malisisdoors.key_use": ("Use it on the door to lock / unlock it", "Utilise-la sur la porte pour la verrouiller / déverrouiller"),
+    "message.malisisdoors.locked": ("This door is locked", "Cette porte est verrouillée"),
+    "message.malisisdoors.door_locked": ("Door locked", "Porte verrouillée"),
+    "message.malisisdoors.door_unlocked": ("Door unlocked", "Porte déverrouillée"),
+    "message.malisisdoors.key_cut": ("Key cut for this door", "Clé taillée pour cette porte"),
+    "message.malisisdoors.key_copied": ("Copy of the key made", "Double de la clé fait"),
+    "message.malisisdoors.already_keyed": ("This door already has a lock: you need its key to copy it", "Cette porte a déjà une serrure : il faut sa clé pour en faire un double"),
+    "message.malisisdoors.wrong_key": ("This key doesn't fit this door", "Cette clé ne correspond pas à cette porte"),
+    "message.malisisdoors.no_key": ("You don't have the key to this door", "Tu n'as pas la clé de cette porte"),
+    "message.malisisdoors.no_lock": ("This door has no lock: use a blank key on it", "Cette porte n'a pas de serrure : utilise une clé vierge dessus"),
+}
+for k, (e, f) in extras.items():
+    en[k] = e
+    fr[k] = f
 
 write(os.path.join(ASSETS, 'lang', 'en_us.json'), en)
 write(os.path.join(ASSETS, 'lang', 'fr_fr.json'), fr)

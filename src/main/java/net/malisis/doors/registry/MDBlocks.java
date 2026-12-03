@@ -13,6 +13,7 @@ import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.CustomDoorBlock;
 import net.malisis.doors.block.DoorFactoryBlock;
+import net.malisis.doors.block.DoorbellBlock;
 import net.malisis.doors.block.ForcefieldBlock;
 import net.malisis.doors.block.GarageDoorBlock;
 import net.malisis.doors.block.HitechDoorBlock;
@@ -69,6 +70,7 @@ public final class MDBlocks
 	public static final RegistryObject<ForcefieldBlock> FORCEFIELD;
 	public static final RegistryObject<PartBlock> MULTIBLOCK_PART;
 	public static final RegistryObject<DoorFactoryBlock> DOOR_FACTORY;
+	public static final RegistryObject<DoorbellBlock> DOORBELL;
 
 	private static BlockBehaviour.Properties doorProps(MapColor color, float hardness, SoundType sound)
 	{
@@ -214,6 +216,8 @@ public final class MDBlocks
 				.dynamicShape().noLootTable().pushReaction(PushReaction.BLOCK)));
 		DOOR_FACTORY = BLOCKS.register("door_factory",
 				() -> new DoorFactoryBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3).sound(SoundType.METAL)));
+		DOORBELL = BLOCKS.register("doorbell", () -> new DoorbellBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5F)
+				.sound(SoundType.METAL).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY)));
 	}
 
 	private MDBlocks()
