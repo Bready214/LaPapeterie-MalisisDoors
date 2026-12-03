@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.0.1-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.1.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-MIT-blue)
 
 Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. **Ce dépôt est bien la version 1.20.1, pas les anciennes sources 1.12.2.**
@@ -29,7 +29,9 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 ## ✨ Fonctionnalités
 
 - Portes animées et coulissantes, variantes décoratives, portes de garage et grandes portes.
+- Portes en 3D avec textures 64x64 : portes d'entrée, intérieure, vitrée, d'immeuble et de chalet, ainsi que les portes vanilla et celles du mod.
 - Trappes, rideaux, portes de saloon et autres blocs de construction.
+- **Toquer** aux portes (touche K), **clé de porte** pour les verrouiller (touche J ou clic droit avec la clé) et **sonnette** murale.
 - Porte à champ de force et mécanismes associés.
 - **Fabrique à portes** avec une interface de création et de configuration.
 - Options de mouvement, temporisation, fermeture automatique, détection et comportement redstone selon le type de porte.
@@ -38,7 +40,7 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 ## 📦 Installation
 
 1. Créez une instance **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`malisisdoors-1.0.1.jar`](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases/latest) depuis les [Releases](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases).
+2. Téléchargez [`lapapeterie_malisisdoors-1.1.0.jar`](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases/latest) depuis les [Releases](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases).
 3. Placez le JAR dans `mods/`.
 4. Pour le multijoueur, installez le mod sur le serveur et les clients avec des versions compatibles.
 
@@ -49,6 +51,10 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 - Interagissez avec les portes en jeu pour les ouvrir ou les fermer, lorsque leur comportement ne les contrôle pas par redstone ou par une autre option.
 - Utilisez la **fabrique à portes** pour créer et régler des portes compatibles avec son interface.
 - Certaines portes peuvent proposer une interaction par digicode ou des comportements particuliers; consultez leur infobulle et leur interface.
+- **Toquer** : visez une porte et appuyez sur **K** (portes en fer comprises).
+- **Clé de porte** (2 pépites de fer + 1 pépite d'or) : clic droit sur une porte sans serrure pour tailler la clé, ou sur une porte dont vous avez déjà la clé pour en faire un double. Ensuite, clic droit avec la clé ou touche **J** (clé dans l'inventaire) pour verrouiller ou déverrouiller. Une porte verrouillée ne s'ouvre plus, ni à la main, ni par détection, redstone ou digicode.
+- **Sonnette** (bouton en pierre + redstone + pépite d'or) : se pose sur un mur et sonne au clic droit.
+- Dans la fabrique, en mode « Modifier », les réglages de la porte placée sont repris comme point de départ.
 - Les blocs multiblocs doivent être placés et conservés conformément à leur structure en jeu.
 
 ## ⚙️ Configuration
