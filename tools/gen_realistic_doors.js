@@ -1,12 +1,12 @@
-// GÃ©nÃ¨re les portes rÃ©alistes : modÃ¨le OBJ, texture 64x64, icÃ´ne 16x16 et aperÃ§u Blockbench.
+// Génère les portes réalistes : modèle OBJ, texture 64x64, icône 16x16 et aperçu Blockbench.
 // Usage : node tools/gen_realistic_doors.js
 //
-// CoordonnÃ©es des modÃ¨les en pixels de bloc : x 0..16 (charniÃ¨re en x = 0, poignÃ©e vers x = 16),
+// Coordonnées des modèles en pixels de bloc : x 0..16 (charnière en x = 0, poignée vers x = 16),
 // y 0..32 (deux blocs), z 0..3 (face avant en z = 0, la porte s'ouvre vers +z).
 // Texture 64x64 :
-//  - zone A (0,0)-(32,64) : la porte vue de face, 2 px par pixel de bloc ; partagÃ©e par la face avant
-//    et la face arriÃ¨re (en miroir), colonne c <-> x = 16 - c/2, ligne r <-> y = 32 - r/2 ;
-//  - Ã  droite, 8 bandes de matiÃ¨re de 32x8 (tranches, quincaillerie).
+//  - zone A (0,0)-(32,64) : la porte vue de face, 2 px par pixel de bloc ; partagée par la face avant
+//    et la face arrière (en miroir), colonne c <-> x = 16 - c/2, ligne r <-> y = 32 - r/2 ;
+//  - à droite, 8 bandes de matière de 32x8 (tranches, quincaillerie).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -127,8 +127,8 @@ function crc32(buf)
 }
 //#end
 
-//#region matiÃ¨res (fonctions (col, ligne) -> [r,g,b,a])
-/** Bois : veinage le long de `along`, ondulÃ©, avec quelques fibres sombres. */
+//#region matières (fonctions (col, ligne) -> [r,g,b,a])
+/** Bois : veinage le long de `along`, ondulé, avec quelques fibres sombres. */
 function wood(base, seed, vertical = true, contrast = 1)
 {
 	const b = hex(base);
@@ -142,13 +142,13 @@ function wood(base, seed, vertical = true, contrast = 1)
 		return [...mul(b, k), 255];
 	};
 }
-/** Peinture / laque : uni, trÃ¨s lÃ©ger grain. */
+/** Peinture / laque : uni, très léger grain. */
 function paint(base, seed, grain = 0.035)
 {
 	const b = hex(base);
 	return (c, r) => [...mul(b, 1 - grain / 2 + grain * hash(c, r, seed) + 0.02 * Math.sin(c * 0.9 + seed)), 255];
 }
-/** MÃ©tal : brillance cylindrique sur la largeur de la bande + brossage. */
+/** Métal : brillance cylindrique sur la largeur de la bande + brossage. */
 function metal(base, seed, shine = 0.35)
 {
 	const b = hex(base);
@@ -159,7 +159,7 @@ function metal(base, seed, shine = 0.35)
 		return [...mul(b, k), 255];
 	};
 }
-/** MÃ©tal brossÃ© horizontal. */
+/** Métal brossé horizontal. */
 function brushed(base, seed)
 {
 	const b = hex(base);
@@ -196,7 +196,7 @@ function fillArea(cv, [c0, r0, c1, r1], fn)
 			cv.set(c, r, p, p[3]);
 		}
 }
-/** Panneau en relief : biseau clair en haut / Ã  gauche, sombre en bas / Ã  droite (vue de face), ombre portÃ©e. */
+/** Panneau en relief : biseau clair en haut / à gauche, sombre en bas / à droite (vue de face), ombre portée. */
 function raisedPanel(cv, a, fn, depth = 1, shadow = true, str = 1)
 {
 	const k = f => 1 + (f - 1) * str;
@@ -223,7 +223,7 @@ function raisedPanel(cv, a, fn, depth = 1, shadow = true, str = 1)
 			cv.shade(c1, r, k(0.86));
 	}
 }
-/** Creux (rainure) : ombre en haut / Ã  gauche, lumiÃ¨re en bas / Ã  droite. */
+/** Creux (rainure) : ombre en haut / à gauche, lumière en bas / à droite. */
 function groove(cv, [c0, r0, c1, r1], str = 1)
 {
 	const k = f => 1 + (f - 1) * str;
@@ -259,12 +259,12 @@ function disc(cv, cx, cy, rad, col, a = 255)
 //#end
 
 //#region portes
-/** Bandes de matiÃ¨re : index -> fonction. */
+/** Bandes de matière : index -> fonction. */
 const PATCH = { edge: 0, metal: 1, metal2: 2, wood2: 3, glassEdge: 4, dark: 5, edge2: 6 };
 
 const DOORS = [];
 
-//porte d'entrÃ©e en noyer, 6 panneaux en relief, poignÃ©e et plaque en laiton
+//porte d'entrée en noyer, 6 panneaux en relief, poignée et plaque en laiton
 DOORS.push({
 	name: 'entrance_door',
 	patches: { edge: wood('#5b3a24', 3, false), metal: metal('#b8913a', 1, 0.45), metal2: metal('#3a3a3c', 2, 0.3),
@@ -308,10 +308,10 @@ DOORS.push({
 			{
 				const a = area(x0, y0, x1, y1);
 				raisedPanel(cv, a, wood('#62402a', s++, true), 2);
-				//plate-bande intÃ©rieure du panneau
+				//plate-bande intérieure du panneau
 				groove(cv, [a[0] + 3, a[1] + 3, a[2] - 3, a[3] - 3]);
 			}
-		//plaque de propretÃ© + entrÃ©e de clÃ©
+		//plaque de propreté + entrée de clé
 		const pl = area(13.9, 12, 15.1, 18);
 		fillArea(cv, pl, metal('#b8913a', 4, 0.2));
 		raisedPanel(cv, pl, metal('#b8913a', 4, 0.15), 1, false);
@@ -326,7 +326,7 @@ DOORS.push({
 	}
 });
 
-//porte intÃ©rieure laquÃ©e blanche, 2 panneaux, poignÃ©e chromÃ©e sur rosace
+//porte intérieure laquée blanche, 2 panneaux, poignée chromée sur rosace
 DOORS.push({
 	name: 'interior_door',
 	patches: { edge: paint('#e9e7e1', 4), metal: metal('#c7ccd2', 2, 0.6), metal2: metal('#b9bdc2', 3, 0.4), wood2: paint('#f1efe9', 6) },
@@ -338,14 +338,14 @@ DOORS.push({
 			c.push({ f: [3, y0, 0.15], t: [13, y1, 0.5], proj: true, mat: 'wood2' });
 			c.push({ f: [3, y0, 2.5], t: [13, y1, 2.85], proj: true, mat: 'wood2' });
 		}
-		//rosaces + bÃ©quilles
+		//rosaces + béquilles
 		c.push({ f: [13.4, 15.4, 0.1], t: [14.8, 16.8, 0.5], proj: true, mat: 'metal' });
 		c.push({ f: [13.4, 15.4, 2.5], t: [13.4 + 1.4, 16.8, 2.9], proj: true, mat: 'metal' });
 		c.push({ f: [13.75, 15.75, -0.7], t: [14.45, 16.45, 0.1], mat: 'metal' });
 		c.push({ f: [10.6, 15.75, -1.3], t: [14.45, 16.45, -0.7], mat: 'metal' });
 		c.push({ f: [13.75, 15.75, 2.9], t: [14.45, 16.45, 3.7], mat: 'metal' });
 		c.push({ f: [10.6, 15.75, 3.7], t: [14.45, 16.45, 4.3], mat: 'metal' });
-		//rosaces de clÃ© (condamnation)
+		//rosaces de clé (condamnation)
 		c.push({ f: [13.6, 12.6, 0.2], t: [14.6, 13.6, 0.5], proj: true, mat: 'metal' });
 		c.push({ f: [13.6, 12.6, 2.5], t: [14.6, 13.6, 2.8], proj: true, mat: 'metal' });
 		for (const y of [4, 26])
@@ -355,14 +355,14 @@ DOORS.push({
 	paint(cv)
 	{
 		fillArea(cv, area(0, 0, 16, 32), paint('#e9e7e1', 4));
-		//lÃ©gÃ¨re ombre aux joints montants / traverses
+		//légère ombre aux joints montants / traverses
 		for (const x of [3, 13])
 			line(cv, colOf(x), 0, colOf(x) + 1, 64, 0.95);
 		for (const [y0, y1] of [[3, 14.5], [17, 29.5]])
 		{
 			const a = area(3, y0, 13, y1);
 			raisedPanel(cv, a, paint('#f1efe9', 6, 0.025), 2, true, 0.55);
-			//moulure intÃ©rieure
+			//moulure intérieure
 			groove(cv, [a[0] + 4, a[1] + 4, a[2] - 4, a[3] - 4], 0.6);
 		}
 		for (const [x0, y0, x1, y1] of [[13.4, 15.4, 14.8, 16.8], [13.6, 12.6, 14.6, 13.6]])
@@ -378,7 +378,7 @@ DOORS.push({
 	}
 });
 
-//porte vitrÃ©e : cadre aluminium anthracite, grand vitrage, bandes dÃ©polies, barre de tirage inox
+//porte vitrée : cadre aluminium anthracite, grand vitrage, bandes dépolies, barre de tirage inox
 DOORS.push({
 	name: 'glass_door',
 	translucent: true,
@@ -400,7 +400,7 @@ DOORS.push({
 			c.push({ f: [2.9, 28.6, z[0]], t: [13.1, 29, z[1]], mat: 'dark' });
 			c.push({ f: [2.9, 4, z[0]], t: [13.1, 4.4, z[1]], mat: 'dark' });
 		}
-		//barre de tirage verticale des deux cÃ´tÃ©s
+		//barre de tirage verticale des deux côtés
 		for (const [z0, z1, s0, s1] of [[-1.7, -1.0, -1.0, 0.5], [4.0, 4.7, 2.5, 4.0]])
 		{
 			c.push({ f: [14.3, 9, z0], t: [15.0, 25, z1], mat: 'metal' });
@@ -415,7 +415,7 @@ DOORS.push({
 	paint(cv)
 	{
 		fillArea(cv, area(0, 0, 16, 32), brushed('#3b3f44', 5));
-		//arÃªtes du profilÃ©
+		//arêtes du profilé
 		for (const x of [2.5, 13.5])
 			line(cv, colOf(x) - 1, rowOf(29), colOf(x) + 1, rowOf(4), 1);
 		groove(cv, area(0.6, 0.6, 15.4, 31.4));
@@ -428,7 +428,7 @@ DOORS.push({
 		//vitrage
 		const g = area(2.5, 4, 13.5, 29);
 		fillArea(cv, g, glass('#cfe7ea', 7, 70));
-		//bandes dÃ©polies (sÃ©curitÃ©)
+		//bandes dépolies (sécurité)
 		for (const y of [15.5, 17])
 			fillArea(cv, area(2.5, y, 13.5, y + 0.75), (c, r) => [235, 240, 240, 200 + 20 * hash(c, r, 3)]);
 		//joints noirs visibles
@@ -447,7 +447,7 @@ DOORS.push({
 	}
 });
 
-//porte d'immeuble en acier peint, oculus en verre armÃ©, barre anti-panique, plaque de protection
+//porte d'immeuble en acier peint, oculus en verre armé, barre anti-panique, plaque de protection
 DOORS.push({
 	name: 'metal_door',
 	translucent: true,
@@ -456,13 +456,13 @@ DOORS.push({
 	cubes: (() =>
 	{
 		const c = [];
-		//vantail percÃ© de l'oculus (x 5..11, y 19..27)
+		//vantail percé de l'oculus (x 5..11, y 19..27)
 		c.push({ f: [0, 0, 0.5], t: [16, 19, 2.5], proj: true, mat: 'edge' });
 		c.push({ f: [0, 27, 0.5], t: [16, 32, 2.5], proj: true, mat: 'edge' });
 		c.push({ f: [0, 19, 0.5], t: [5, 27, 2.5], proj: true, mat: 'edge' });
 		c.push({ f: [11, 19, 0.5], t: [16, 27, 2.5], proj: true, mat: 'edge' });
 		c.push({ f: [5, 19, 1.3], t: [11, 27, 1.7], proj: true, mat: 'glassEdge' });
-		//parcloses de l'oculus des deux cÃ´tÃ©s
+		//parcloses de l'oculus des deux côtés
 		for (const [z0, z1] of [[0, 0.5], [2.5, 3]])
 		{
 			c.push({ f: [4.5, 18.5, z0], t: [11.5, 19, z1], proj: true, mat: 'metal2' });
@@ -473,15 +473,15 @@ DOORS.push({
 		//plaques de protection (bas de porte)
 		c.push({ f: [0.75, 0.5, 0.25], t: [15.25, 4.5, 0.5], proj: true, mat: 'metal2' });
 		c.push({ f: [0.75, 0.5, 2.5], t: [15.25, 4.5, 2.75], proj: true, mat: 'metal2' });
-		//barre anti-panique (face avant, cÃ´tÃ© poussÃ©e)
+		//barre anti-panique (face avant, côté poussée)
 		c.push({ f: [1.5, 13.4, -1.2], t: [3, 15.6, 0.5], mat: 'metal' });
 		c.push({ f: [12.5, 13, -1.6], t: [15.2, 16, 0.5], mat: 'metal' });
 		c.push({ f: [3, 13.9, -1.0], t: [12.5, 15.1, -0.2], mat: 'edge2' });
-		//face arriÃ¨re : bÃ©quille + cylindre
+		//face arrière : béquille + cylindre
 		c.push({ f: [13.7, 13, 2.5], t: [14.9, 18.5, 2.9], mat: 'metal' });
 		c.push({ f: [13.9, 16.4, 2.9], t: [14.7, 17.2, 3.6], mat: 'metal' });
 		c.push({ f: [10.8, 16.4, 3.6], t: [14.7, 17.2, 4.2], mat: 'metal' });
-		//ferme-porte en haut, cÃ´tÃ© avant
+		//ferme-porte en haut, côté avant
 		c.push({ f: [1, 29.2, -1.2], t: [6.5, 30.8, 0.5], mat: 'metal2' });
 		c.push({ f: [5.5, 29.6, -2.0], t: [12, 30.4, -1.2], mat: 'metal2' });
 		for (const y of [3, 15, 27])
@@ -491,16 +491,16 @@ DOORS.push({
 	paint(cv)
 	{
 		fillArea(cv, area(0, 0, 16, 32), paint('#4b5a57', 8, 0.05));
-		//chant / feuillure : liserÃ© plus sombre sur le pourtour
+		//chant / feuillure : liseré plus sombre sur le pourtour
 		groove(cv, area(0.4, 0.4, 15.6, 31.6));
-		//Ã©clats de peinture
+		//éclats de peinture
 		const R = rng(42);
 		for (let i = 0; i < 14; i++)
 		{
 			const c = Math.floor(R() * 32), r = Math.floor(R() * 64);
 			cv.shade(c, r, 0.86 + R() * 0.25);
 		}
-		//oculus : verre armÃ© (treillis)
+		//oculus : verre armé (treillis)
 		const g = area(5, 19, 11, 27);
 		fillArea(cv, g, glass('#c9dcd8', 11, 110));
 		for (let r = g[1]; r < g[3]; r++)
@@ -510,19 +510,19 @@ DOORS.push({
 		//parcloses
 		for (const a of [area(4.5, 18.5, 11.5, 19), area(4.5, 27, 11.5, 27.5), area(4.5, 19, 5, 27), area(11, 19, 11.5, 27)])
 			fillArea(cv, a, metal('#8f9396', 6, 0.2));
-		//plaque de protection inox brossÃ© + vis
+		//plaque de protection inox brossé + vis
 		const kp = area(0.75, 0.5, 15.25, 4.5);
 		fillArea(cv, kp, brushed('#b3b7ba', 12));
 		raisedPanel(cv, kp, brushed('#b3b7ba', 12), 1);
 		for (const c of [kp[0] + 2, kp[2] - 3])
 			for (const r of [kp[1] + 2, kp[3] - 3])
 				cv.set(c, r, [90, 92, 95]);
-		//plaque de bÃ©quille arriÃ¨re (visible cÃ´tÃ© avant en miroir : plaque de tirage)
+		//plaque de béquille arrière (visible côté avant en miroir : plaque de tirage)
 		const pl = area(13.7, 13, 14.9, 18.5);
 		fillArea(cv, pl, metal('#bfc3c6', 5, 0.25));
 		cv.set(pl[0] + 1, pl[1] + 3, [30, 30, 32]);
 		cv.set(pl[0] + 1, pl[1] + 4, [30, 30, 32]);
-		//pictogramme Â« sortie Â» au-dessus de la barre
+		//pictogramme « sortie » au-dessus de la barre
 		const sg = area(6, 16.5, 10, 18);
 		fillArea(cv, sg, (c, r) => [40, 140, 70, 255]);
 		cv.set(sg[0] + 2, sg[1] + 1, [235, 240, 235]);
@@ -531,7 +531,7 @@ DOORS.push({
 	}
 });
 
-//porte de chalet : planches verticales, pentures en fer forgÃ© clouÃ©es, loquet Ã  poucier
+//porte de chalet : planches verticales, pentures en fer forgé clouées, loquet à poucier
 DOORS.push({
 	name: 'chalet_door',
 	patches: { edge: wood('#7d5230', 13, false, 1.3), metal: metal('#2c2b2b', 7, 0.25), metal2: metal('#3a3735', 8, 0.25),
@@ -539,29 +539,29 @@ DOORS.push({
 	cubes: (() =>
 	{
 		const c = [];
-		//planches lÃ©gÃ¨rement dÃ©calÃ©es en profondeur
+		//planches légèrement décalées en profondeur
 		const xs = [0, 3.25, 6.5, 9.75, 13, 16], dz = [0, 0.1, -0.05, 0.08, 0];
 		for (let i = 0; i < 5; i++)
 			c.push({ f: [xs[i], 0, 0.5 + dz[i]], t: [xs[i + 1], 32, 2.5 + dz[i] * 0.5], proj: true, mat: 'edge' });
-		//traverses et Ã©charpe (face arriÃ¨re)
+		//traverses et écharpe (face arrière)
 		c.push({ f: [0.5, 3, 2.5], t: [15.5, 6, 3.2], mat: 'wood2' });
 		c.push({ f: [0.5, 26, 2.5], t: [15.5, 29, 3.2], mat: 'wood2' });
 		c.push({ f: [0.5, 14.5, 2.5], t: [15.5, 17.5, 3.2], mat: 'wood2' });
 		c.push({ f: [6.5, 4.8, 2.5], t: [9.5, 15.2, 3.1], mat: 'wood2', rotZ: -48 });
 		c.push({ f: [6.5, 16.8, 2.5], t: [9.5, 27.2, 3.1], mat: 'wood2', rotZ: -48 });
-		//pentures en fer forgÃ© (face avant)
+		//pentures en fer forgé (face avant)
 		c.push({ f: [0, 4.5, 0.1], t: [11, 5.9, 0.5], proj: true, mat: 'metal' });
 		c.push({ f: [0, 26.1, 0.1], t: [11, 27.5, 0.5], proj: true, mat: 'metal' });
 		//gonds
 		for (const y of [4.3, 25.9])
 			c.push({ f: [-0.7, y, 0.1], t: [0.4, y + 1.8, 1.2], mat: 'metal2' });
-		//loquet Ã  poucier : platine, poignÃ©e, poucier
+		//loquet à poucier : platine, poignée, poucier
 		c.push({ f: [12.6, 13, 0.1], t: [14.2, 19, 0.5], mat: 'metal' });
 		c.push({ f: [13.1, 14.2, -1.2], t: [13.7, 17.8, -0.6], mat: 'metal' });
 		c.push({ f: [13.1, 14.2, -0.6], t: [13.7, 14.7, 0.1], mat: 'metal' });
 		c.push({ f: [13.1, 17.3, -0.6], t: [13.7, 17.8, 0.1], mat: 'metal' });
 		c.push({ f: [13.15, 18.3, -0.9], t: [13.65, 18.7, 0.1], mat: 'metal' });
-		//cÃ´tÃ© arriÃ¨re : clenche
+		//côté arrière : clenche
 		c.push({ f: [11.5, 17, 3.2], t: [15, 17.6, 3.6], mat: 'metal' });
 		c.push({ f: [14.3, 16.2, 3.2], t: [15.2, 17, 3.8], mat: 'metal' });
 		return c;
@@ -600,16 +600,579 @@ DOORS.push({
 			}
 		}
 
-		//bas de porte assombri (humiditÃ©)
+		//bas de porte assombri (humidité)
 		for (let r = 58; r < 64; r++)
 			line(cv, 0, r, 32, r + 1, 0.98 - (r - 58) * 0.025);
 	}
 });
 //#end
 
-//#region gÃ©nÃ©ration
+//#region constructeur de portes
+function tint(h, k)
+{
+	const c = hex(h).map(v => Math.max(0, Math.min(255, Math.round(v * k))));
+	return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+class Builder
+{
+	constructor(name, o = {})
+	{
+		Object.assign(this, { name, cubes: [], ops: [], patches: {}, translucent: true }, o);
+		this.paint = cv => this.ops.forEach(op => op(cv));
+	}
+	add(f, t, mat, proj = false, extra = {})
+	{
+		this.cubes.push({ f, t, mat, proj, ...extra });
+		return this;
+	}
+	op(fn)
+	{
+		this.ops.push(fn);
+		return this;
+	}
+	fill(r, fn)
+	{
+		return this.op(cv => fillArea(cv, area(...r), fn));
+	}
+	/** Vantail plein (z0..z1) percé de trous rectangulaires [x0, y0, x1, y1]. */
+	leaf(holes = [], mat = 'edge', z0 = 0.5, z1 = 2.5, bounds = [0, 0, 16, 32])
+	{
+		const [bx0, by0, bx1, by1] = bounds;
+		const ys = [...new Set([by0, by1, ...holes.flatMap(h => [h[1], h[3]])])].filter(y => y >= by0 && y <= by1).sort((a, b) => a - b);
+		for (let i = 0; i + 1 < ys.length; i++)
+		{
+			const ya = ys[i], yb = ys[i + 1], ym = (ya + yb) / 2;
+			const cut = holes.filter(h => h[1] < ym && h[3] > ym).map(h => [h[0], h[2]]).sort((a, b) => a[0] - b[0]);
+			let x = bx0;
+			for (const [h0, h1] of cut)
+			{
+				if (h0 > x)
+					this.add([x, ya, z0], [h0, yb, z1], mat, true);
+				x = Math.max(x, h1);
+			}
+			if (x < bx1)
+				this.add([x, ya, z0], [bx1, yb, z1], mat, true);
+		}
+		return this;
+	}
+	/** Aspect menuisé : traverses (veinage horizontal) puis montants (veinage vertical) et joints. */
+	joinery(base, seed, stile = 2, rails = [])
+	{
+		this.fill([0, 0, 16, 32], wood(base, seed, false));
+		this.fill([0, 0, stile, 32], wood(tint(base, 1.03), seed + 1, true));
+		this.fill([16 - stile, 0, 16, 32], wood(tint(base, 1.03), seed + 2, true));
+		return this.op(cv =>
+		{
+			for (const x of [stile, 16 - stile])
+				line(cv, colOf(x), 0, colOf(x) + 1, 64, 0.82);
+			for (const y of rails)
+				line(cv, colOf(16 - stile), rowOf(y), colOf(stile), rowOf(y) + 1, 0.85);
+		});
+	}
+	/** Panneau en relief des deux côtés. */
+	panel(r, fn, o = {})
+	{
+		const [x0, y0, x1, y1] = r, d = o.depth ?? 0.5, mat = o.mat || 'wood2';
+		this.add([x0, y0, 0.5 - d], [x1, y1, 0.5], mat, true);
+		this.add([x0, y0, 2.5], [x1, y1, 2.5 + d], mat, true);
+		return this.op(cv =>
+		{
+			const a = area(...r);
+			raisedPanel(cv, a, fn, o.bevel ?? 2, true, o.str ?? 1);
+			if (o.groove !== false)
+				groove(cv, [a[0] + 3, a[1] + 3, a[2] - 3, a[3] - 3], o.str ?? 1);
+		});
+	}
+	/** Vitrage (ou papier) dans une ouverture. */
+	glass(r, fn = glass('#cfe7ea', 7, 80), seal = 0.45)
+	{
+		this.add([r[0], r[1], 1.3], [r[2], r[3], 1.7], 'glassEdge', true);
+		return this.op(cv =>
+		{
+			const a = area(...r);
+			fillArea(cv, a, fn);
+			if (seal)
+				for (let c = a[0]; c < a[2]; c++)
+					for (let rr = a[1]; rr < a[3]; rr++)
+						if (c === a[0] || rr === a[1] || c === a[2] - 1 || rr === a[3] - 1)
+						{
+							const p = cv.get(c, rr);
+							cv.set(c, rr, mul(p, seal), Math.max(p[3], 220));
+						}
+		});
+	}
+	/** Petits bois / barreaux dans une ouverture : cols verticaux, rows horizontaux. */
+	bars(r, cols, rows, w, fn, mat = 'wood2', z0 = 0.9, z1 = 2.1)
+	{
+		const [x0, y0, x1, y1] = r, rects = [];
+		for (let i = 1; i <= cols; i++)
+		{
+			const x = x0 + (x1 - x0) * i / (cols + 1);
+			rects.push([x - w / 2, y0, x + w / 2, y1]);
+		}
+		for (let j = 1; j <= rows; j++)
+		{
+			const y = y0 + (y1 - y0) * j / (rows + 1);
+			rects.push([x0, y - w / 2, x1, y + w / 2]);
+		}
+		for (const b of rects)
+			this.add([b[0], b[1], z0], [b[2], b[3], z1], mat, true);
+		return this.op(cv =>
+		{
+			for (const b of rects)
+				raisedPanel(cv, area(...b), fn, 1, false, 0.7);
+		});
+	}
+	hinges(ys = [4, 15, 26], mat = 'metal2')
+	{
+		for (const y of ys)
+			this.add([-0.5, y, 2.2], [0.5, y + 3, 3.2], mat);
+		return this;
+	}
+	/** Béquille sur plaque des deux côtés. */
+	lever(fn, o = {})
+	{
+		const y = o.y ?? 16, px = o.plate ?? true;
+		if (px)
+		{
+			this.add([13.9, y - 4, 0.1], [15.1, y + 2, 0.5], 'metal', true);
+			this.add([13.9, y - 4, 2.5], [15.1, y + 2, 2.9], 'metal', true);
+			this.op(cv =>
+			{
+				const a = area(13.9, y - 4, 15.1, y + 2);
+				raisedPanel(cv, a, fn, 1, false, 0.6);
+				if (o.key !== false)
+				{
+					cv.set(a[0] + 1, a[1] + 8, [25, 22, 18]);
+					cv.set(a[0] + 1, a[1] + 9, [35, 30, 25]);
+				}
+			});
+		}
+		this.add([14.1, y, -0.6], [14.9, y + 0.8, 0.1], 'metal');
+		this.add([11, y, -1.2], [14.9, y + 0.8, -0.6], 'metal');
+		this.add([14.1, y, 2.9], [14.9, y + 0.8, 3.6], 'metal');
+		return this.add([11, y, 3.6], [14.9, y + 0.8, 4.2], 'metal');
+	}
+	/** Bouton rond sur rosace. */
+	knob(fn, y = 16)
+	{
+		this.add([13.3, y - 0.8, 0.1], [14.9, y + 0.8, 0.5], 'metal', true);
+		this.add([13.3, y - 0.8, 2.5], [14.9, y + 0.8, 2.9], 'metal', true);
+		this.add([13.5, y - 0.6, -1.1], [14.7, y + 0.6, 0.1], 'metal');
+		this.add([13.5, y - 0.6, 2.9], [14.7, y + 0.6, 4.1], 'metal');
+		return this.op(cv => raisedPanel(cv, area(13.3, y - 0.8, 14.9, y + 0.8), fn, 1, false, 0.6));
+	}
+	/** Anneau / poignée de tirage en fer (étrier) des deux côtés. */
+	ring(fn, y = 15)
+	{
+		for (const [p0, p1, h0, h1] of [[0.1, 0.5, -1.1, -0.5], [2.5, 2.9, 3.5, 4.1]])
+		{
+			this.add([13.1, y - 0.5, p0], [14.3, y + 4.5, p1], 'metal', true);
+			this.add([13.4, y, h0], [14, y + 4, h1], 'metal');
+			const inner = p0 < 1 ? [h1, p0] : [p1, h0];
+			this.add([13.4, y, inner[0]], [14, y + 0.5, inner[1]], 'metal');
+			this.add([13.4, y + 3.5, inner[0]], [14, y + 4, inner[1]], 'metal');
+		}
+		return this.op(cv => raisedPanel(cv, area(13.1, y - 0.5, 14.3, y + 4.5), fn, 1, false, 0.6));
+	}
+	/** Clous / rivets peints. */
+	studs(points, col = [40, 38, 36], hi = [120, 116, 110])
+	{
+		return this.op(cv =>
+		{
+			for (const [x, y] of points)
+			{
+				const c = colOf(x), r = rowOf(y);
+				cv.set(c, r, hi);
+				cv.set(c + 1, r, col);
+				cv.set(c, r + 1, col);
+				cv.set(c + 1, r + 1, mul(col, 0.7));
+			}
+		});
+	}
+}
+
+function woodPatches(base, seed, hw = '#3a3a3c', hinge = '#38383a')
+{
+	return { edge: wood(base, seed, false), wood2: wood(tint(base, 1.06), seed + 4, false), metal: metal(hw, seed + 1, 0.45),
+		metal2: metal(hinge, seed + 2, 0.3), glassEdge: (c, r) => [130, 175, 170, 200], dark: paint('#1d1f22', 2) };
+}
+const IRON = metal('#3a3a3c', 31, 0.25), BRASS = metal('#b8913a', 32, 0.2), CHROME = metal('#c7ccd2', 33, 0.3);
+const GOLD = metal('#d9b23c', 34, 0.25);
+//#end
+
+//#region portes vanilla en 3D (l'objet reste l'objet vanilla : pas d'icône)
+{
+	//chêne : 4 carreaux en haut, 4 panneaux
+	const base = '#a5814c', b = new Builder('oak_door', { icon: null, patches: woodPatches(base, 40, '#2f2f31') });
+	const win = [3, 21, 13, 29.5];
+	b.leaf([win]).joinery(base, 41, 2, [19.5, 11]);
+	for (const r of [[2.75, 3, 7.5, 10], [8.5, 3, 13.25, 10], [2.75, 12, 7.5, 19], [8.5, 12, 13.25, 19]])
+		b.panel(r, wood(tint(base, 1.05), 42 + r[1], true));
+	b.glass(win).bars(win, 1, 1, 1, wood(base, 45, true)).lever(IRON, { key: false }).hinges();
+	DOORS.push(b);
+}
+{
+	//sapin : planches verticales, pentures en fer, petit judas grillagé, anneau
+	const base = '#6b4f2e', b = new Builder('spruce_door', { icon: null, patches: woodPatches(base, 50, '#2c2b2b') });
+	const win = [6, 24, 10, 28.5];
+	b.leaf([win]);
+	const xs = [0, 4, 8, 12, 16];
+	for (let i = 0; i < 4; i++)
+		b.fill([xs[i], 0, xs[i + 1], 32], wood(tint(base, [1, 0.95, 1.04, 0.97][i]), 51 + i, true, 1.3));
+	b.op(cv =>
+	{
+		for (const x of xs.slice(1, -1))
+			line(cv, colOf(x), 0, colOf(x) + 1, 64, 0.55);
+	});
+	for (const y of [5, 26])
+	{
+		b.add([0, y, 0.1], [12, y + 1.4, 0.5], 'metal', true);
+		b.fill([0, y, 12, y + 1.4], metal('#2c2b2b', 52, 0.1));
+		b.studs([2, 5.5, 8.5, 11].map(x => [x, y + 0.9]), [25, 25, 25], [95, 92, 88]);
+	}
+	b.glass(win).bars(win, 1, 1, 0.5, metal('#2c2b2b', 53, 0.2), 'metal2');
+	b.ring(IRON).hinges([5, 26]);
+	DOORS.push(b);
+}
+{
+	//bouleau : 6 carreaux en haut, 2 panneaux bas
+	const base = '#d7c58a', b = new Builder('birch_door', { icon: null, patches: woodPatches(base, 60, '#c7ccd2', '#b9bdc2') });
+	const win = [2.75, 17, 13.25, 29.5];
+	b.leaf([win]).joinery(base, 61, 2.75, [15.5]);
+	//taches noires de l'écorce de bouleau sur les montants
+	b.op(cv =>
+	{
+		const R = rng(62);
+		for (let i = 0; i < 10; i++)
+		{
+			const c = R() < 0.5 ? Math.floor(R() * 5) : 27 + Math.floor(R() * 5), r = Math.floor(R() * 62);
+			cv.set(c, r, [60, 56, 50]);
+			cv.set(c + 1, r, [80, 74, 66]);
+		}
+	});
+	b.panel([2.75, 3, 13.25, 14.5], wood(tint(base, 1.04), 63, true));
+	b.glass(win).bars(win, 1, 2, 0.9, wood(base, 64, true)).knob(CHROME).hinges([4, 26]);
+	DOORS.push(b);
+}
+{
+	//acajou (jungle) : fenêtre en croix, 2 panneaux sculptés
+	const base = '#a8714e', b = new Builder('jungle_door', { icon: null, patches: woodPatches(base, 70, '#b8913a') });
+	const win = [3.5, 21.5, 12.5, 29];
+	b.leaf([win]).joinery(base, 71, 2.25, [20]);
+	for (const r of [[2.75, 3, 13.25, 10.5], [2.75, 12, 13.25, 19.5]])
+		b.panel(r, wood(tint(base, 1.05), 72 + r[1], false)).op(cv =>
+		{
+			//motif de feuille sculpté au centre du panneau
+			const a = area(...r), cx = (a[0] + a[2]) / 2, cy = (a[1] + a[3]) / 2;
+			for (let i = -5; i <= 5; i++)
+			{
+				cv.shade(Math.round(cx + i), Math.round(cy), 0.8);
+				cv.shade(Math.round(cx + i), Math.round(cy - 3 + Math.abs(i) / 2), 0.86);
+				cv.shade(Math.round(cx + i), Math.round(cy + 3 - Math.abs(i) / 2), 1.1);
+			}
+		});
+	b.glass(win).bars(win, 1, 1, 1, wood(base, 73, true)).knob(BRASS).hinges();
+	DOORS.push(b);
+}
+{
+	//acacia : deux fenêtres hautes à barreaux, panneau bas en planches en chevron
+	const base = '#b4612f', b = new Builder('acacia_door', { icon: null, patches: woodPatches(base, 80, '#2f2f31') });
+	const w1 = [3, 19, 7.25, 29.5], w2 = [8.75, 19, 13, 29.5];
+	b.leaf([w1, w2]).joinery(base, 81, 2.25, [17.5]);
+	b.fill([7.25, 17.5, 8.75, 30.5], wood(tint(base, 1.03), 82, true));
+	b.panel([2.75, 3, 13.25, 16], wood(base, 83, true), { groove: false }).op(cv =>
+	{
+		const a = area(2.75, 3, 13.25, 16);
+		for (let r = a[1] + 2; r < a[3] - 2; r++)
+			for (let c = a[0] + 2; c < a[2] - 2; c++)
+			{
+				const m = (c - a[0]) - (a[2] - a[0]) / 2;
+				if ((Math.abs(m) + r) % 5 === 0)
+					cv.shade(c, r, 0.78);
+			}
+	});
+	for (const w of [w1, w2])
+		b.glass(w).bars(w, 0, 2, 0.8, wood(base, 84, false));
+	b.lever(IRON, { key: false }).hinges();
+	DOORS.push(b);
+}
+{
+	//chêne noir : porte massive cloutée, grille en fer en haut
+	const base = '#4a2f17', b = new Builder('dark_oak_door', { icon: null, patches: woodPatches(base, 90, '#2c2b2b') });
+	const win = [3, 23, 13, 29.5];
+	b.leaf([win]).joinery(base, 91, 2.5, [21.5, 12.5]);
+	for (const r of [[3, 3, 7.5, 11], [8.5, 3, 13, 11], [3, 14, 7.5, 20.5], [8.5, 14, 13, 20.5]])
+		b.panel(r, wood(tint(base, 1.08), 92 + r[1], true));
+	b.studs([[1.25, 2], [1.25, 9], [1.25, 16], [1.25, 23], [1.25, 30], [14.75, 2], [14.75, 9], [14.75, 16], [14.75, 23], [14.75, 30],
+		[8, 12], [8, 22]]);
+	b.glass(win, glass('#b8cfd0', 93, 70)).bars(win, 3, 0, 0.6, metal('#2c2b2b', 94, 0.2), 'metal2', 0.7, 2.3);
+	b.ring(IRON).hinges([4, 15, 26]);
+	DOORS.push(b);
+}
+{
+	//palétuvier : grande fenêtre à croisillons, panneau bas double moulure
+	const base = '#7a302b', b = new Builder('mangrove_door', { icon: null, patches: woodPatches(base, 100, '#b8913a') });
+	const win = [3, 18, 13, 29.5];
+	b.leaf([win]).joinery(base, 101, 2.25, [16.5]);
+	b.panel([2.75, 3, 13.25, 15], wood(tint(base, 1.07), 102, true)).op(cv =>
+	{
+		const a = area(2.75, 3, 13.25, 15);
+		groove(cv, [a[0] + 5, a[1] + 5, a[2] - 5, a[3] - 5]);
+	});
+	b.glass(win).bars(win, 2, 2, 0.7, wood(base, 103, true)).lever(BRASS).hinges();
+	DOORS.push(b);
+}
+{
+	//cerisier : fenêtre aux coins arrondis, panneaux, bouton doré
+	const base = '#e3b3ad', b = new Builder('cherry_door', { icon: null, patches: woodPatches(base, 110, '#d9b23c', '#b9a06a') });
+	const win = [3.5, 18.5, 12.5, 29];
+	b.leaf([win]).joinery(base, 111, 2.5, [17]);
+	for (const r of [[3, 3, 7.5, 15.5], [8.5, 3, 13, 15.5]])
+		b.panel(r, wood(tint(base, 1.03), 112 + r[0], true));
+	b.glass(win, glass('#f4dde0', 113, 85)).bars(win, 1, 0, 0.8, wood(base, 114, true));
+	//coins arrondis de la fenêtre (bois peint par-dessus le verre)
+	b.op(cv =>
+	{
+		const a = area(...win), fn = wood(base, 111, false);
+		for (const [cx, cy] of [[a[0], a[1]], [a[2] - 1, a[1]], [a[0], a[3] - 1], [a[2] - 1, a[3] - 1]])
+			for (let i = 0; i < 3; i++)
+				for (let j = 0; j < 3 - i; j++)
+					cv.set(cx + (cx === a[0] ? i : -i), cy + (cy === a[1] ? j : -j), fn(cx, cy));
+	});
+	b.knob(GOLD).hinges([4, 26]);
+	DOORS.push(b);
+}
+{
+	//bambou : tiges verticales avec noeuds, deux liens horizontaux
+	const base = '#c9b44f', b = new Builder('bamboo_door', { icon: null, patches: woodPatches(base, 120, '#6b4f2e', '#38383a') });
+	const xs = [0, 3.2, 6.4, 9.6, 12.8, 16];
+	for (let i = 0; i < 5; i++)
+	{
+		const dz = i % 2 ? 0.15 : -0.1;
+		b.add([xs[i], 0, 0.5 + dz], [xs[i + 1], 32, 2.5 - dz], 'edge', true);
+		b.fill([xs[i], 0, xs[i + 1], 32], (c, r) =>
+		{
+			const a = area(xs[i], 0, xs[i + 1], 32), t = (c - a[0] + 0.5) / (a[2] - a[0]);
+			const k = 0.78 + 0.32 * Math.sin(t * Math.PI) + 0.03 * hash(c, r, i);
+			const node = (r + i * 5) % 14 === 0 ? 0.7 : (r + i * 5) % 14 === 1 ? 1.12 : 1;
+			return [...mul(hex(tint(base, [1, 0.96, 1.03, 0.98, 1.01][i])), k * node), 255];
+		});
+	}
+	for (const y of [5, 25.5])
+	{
+		b.add([0, y, -0.2], [16, y + 1.5, 0.5], 'wood2', true);
+		b.add([0, y, 2.5], [16, y + 1.5, 3.2], 'wood2', true);
+		b.fill([0, y, 16, y + 1.5], (c, r) =>
+		{
+			const a = area(0, y, 16, y + 1.5), t = (r - a[1] + 0.5) / (a[3] - a[1]);
+			return [...mul(hex('#b59a3d'), 0.8 + 0.3 * Math.sin(t * Math.PI) + (c % 10 === 0 ? -0.2 : 0)), 255];
+		});
+	}
+	b.ring(metal('#6b4f2e', 121, 0.2)).hinges([3, 27]);
+	DOORS.push(b);
+}
+for (const [name, base, accent, glow] of [['crimson_door', '#6a344b', '#b8913a', '#ff7a3a'], ['warped_door', '#2b6e69', '#b8913a', '#47e0c8']])
+{
+	//bois du Nether : tiges striées, fenêtre à barreaux dorés, veines lumineuses
+	const b = new Builder(name, { icon: null, patches: woodPatches(base, name.length * 13, accent) });
+	const win = [3.5, 21, 12.5, 29];
+	b.leaf([win]).joinery(base, name.length * 13 + 1, 2.5, [19.5]);
+	b.op(cv =>
+	{
+		const R = rng(name.length * 7);
+		//fines veines lumineuses le long des montants
+		for (let i = 0; i < 6; i++)
+		{
+			const c = i % 2 ? 1 + Math.floor(R() * 3) : 28 + Math.floor(R() * 3);
+			const r0 = Math.floor(R() * 52), len = 5 + Math.floor(R() * 7);
+			for (let r = r0; r < r0 + len; r++)
+			{
+				const p = cv.get(c, r);
+				cv.set(c, r, mix(p, hex(glow), 0.55 - 0.3 * Math.abs((r - r0) / len - 0.5)), 255);
+			}
+		}
+	});
+	for (const r of [[3, 3, 7.5, 18], [8.5, 3, 13, 18]])
+		b.panel(r, wood(tint(base, 1.06), r[0] * 3, true));
+	b.glass(win, glass(name === 'warped_door' ? '#bfe9e2' : '#f0cfc4', 9, 80)).bars(win, 2, 0, 0.6, metal(accent, 5, 0.3), 'metal', 0.8, 2.2);
+	b.lever(metal(accent, 6, 0.3)).hinges();
+	DOORS.push(b);
+}
+{
+	//fer : tôle d'acier, panneaux emboutis, judas à barreaux, rivets
+	const b = new Builder('iron_door', { icon: null, patches: { edge: brushed('#bfc3c6', 130), wood2: brushed('#c8ccce', 131), metal: metal('#9ea3a6', 132, 0.4),
+		metal2: metal('#7d8184', 133, 0.3), glassEdge: (c, r) => [130, 170, 170, 200], dark: paint('#1d1f22', 2) } });
+	const win = [4.5, 22, 11.5, 28.5];
+	b.leaf([win]);
+	b.fill([0, 0, 16, 32], brushed('#bfc3c6', 130)).op(cv => groove(cv, area(0.5, 0.5, 15.5, 31.5), 0.8));
+	for (const r of [[2.5, 3, 13.5, 10], [2.5, 11.5, 13.5, 19.5]])
+		b.panel(r, brushed('#c9cdd0', 134 + r[1]), { str: 0.8 });
+	b.studs([1.25, 4.5, 8, 11.5, 14.75].flatMap(x => [[x, 1.25], [x, 30.75]]).concat([[1.25, 8], [1.25, 16], [1.25, 24], [14.75, 8], [14.75, 16],
+		[14.75, 24]]), [110, 114, 116], [225, 228, 230]);
+	b.glass(win, glass('#c9dcd8', 135, 90)).bars(win, 2, 0, 0.6, metal('#8a8e91', 136, 0.3), 'metal2', 0.7, 2.3);
+	b.add([13.6, 14, 0.1], [15, 18, 0.5], 'metal', true).add([13.6, 14, 2.5], [15, 18, 2.9], 'metal', true);
+	b.op(cv => raisedPanel(cv, area(13.6, 14, 15, 18), metal('#9ea3a6', 137, 0.2), 1, false, 0.6));
+	b.hinges([4, 15, 26]);
+	DOORS.push(b);
+}
+//#end
+
+//#region portes du mod en 3D (les icônes remplacent les anciennes)
+{
+	//porte vitrée en bois (coulissante)
+	const base = '#a5814c', b = new Builder('wood_sliding_door', { icon: 'item/sliding_door_wood', patches: woodPatches(base, 140, '#2f2f31') });
+	const w1 = [2.25, 17, 13.75, 29.75], w2 = [2.25, 2.25, 13.75, 15.5];
+	b.leaf([w1, w2]).joinery(base, 141, 2.25, [16.25]);
+	b.glass(w1).glass(w2);
+	//poignée cuvette encastrée
+	b.add([14.3, 13, -0.3], [15.3, 19, 0.5], 'metal', true).add([14.3, 13, 2.5], [15.3, 19, 3.3], 'metal', true);
+	b.op(cv =>
+	{
+		const a = area(14.3, 13, 15.3, 19);
+		fillArea(cv, a, metal('#3a3a3c', 142, 0.2));
+		groove(cv, [a[0], a[1] + 1, a[2], a[3] - 1]);
+	});
+	DOORS.push(b);
+}
+{
+	//porte vitrée en fer (coulissante) : cadre acier, barre de tirage horizontale
+	const b = new Builder('iron_sliding_door', { icon: 'item/sliding_door_iron', patches: { edge: brushed('#9aa0a4', 150), metal: metal('#cfd3d8', 151, 0.6),
+		metal2: metal('#7d8184', 152, 0.3), glassEdge: (c, r) => [120, 170, 160, 200], dark: paint('#1d1f22', 2) } });
+	const win = [2, 2.5, 14, 29.5];
+	b.leaf([win]).fill([0, 0, 16, 32], brushed('#9aa0a4', 150)).op(cv =>
+	{
+		raisedPanel(cv, area(0, 0, 2, 32), brushed('#a3a9ad', 153), 1, false, 0.6);
+		raisedPanel(cv, area(14, 0, 16, 32), brushed('#a3a9ad', 153), 1, false, 0.6);
+	});
+	b.glass(win, glass('#d2e6ea', 154, 70));
+	for (const [z0, z1, s0, s1] of [[-1.6, -1, -1, 0.5], [4, 4.6, 2.5, 4]])
+	{
+		b.add([3, 15.2, z0], [13, 15.8, z1], 'metal');
+		b.add([3.5, 15.25, s0], [4, 15.75, s1], 'metal').add([12, 15.25, s0], [12.5, 15.75, s1], 'metal');
+	}
+	DOORS.push(b);
+}
+{
+	//porte de prison : barreaux ronds, traverses plates, coffre de serrure
+	const b = new Builder('jail_door', { icon: 'item/jail_door', patches: { edge: metal('#45484b', 160, 0.35), metal: metal('#55585b', 161, 0.3),
+		metal2: metal('#3a3c3e', 162, 0.3), dark: paint('#1d1f22', 2) } });
+	const ironFn = metal('#4b4e51', 163, 0.25);
+	for (const r of [[0, 0, 1.5, 32], [14.5, 0, 16, 32], [1.5, 0, 14.5, 1.5], [1.5, 30, 14.5, 32], [1.5, 14.5, 14.5, 16]])
+	{
+		b.add([r[0], r[1], 0.5], [r[2], r[3], 2.5], 'edge', true);
+		b.op(cv => raisedPanel(cv, area(...r), ironFn, 1, false, 0.8));
+	}
+	for (let i = 0; i < 4; i++)
+	{
+		const x = 3.6 + i * 2.95;
+		b.add([x - 0.5, 1.5, 1], [x + 0.5, 30, 2], 'metal', true);
+		b.fill([x - 0.5, 1.5, x + 0.5, 30], (c, r) => [...mul(hex('#55585b'), c % 2 ? 0.75 : 1.15), 255]);
+	}
+	b.studs([[0.75, 15.25], [15.25, 15.25], [0.75, 1], [15.25, 1], [0.75, 31], [15.25, 31]], [30, 30, 32], [120, 122, 125]);
+	b.add([12, 12.5, -0.6], [15.8, 17.5, 3.6], 'metal2');
+	b.add([12.8, 14, -1.1], [13.6, 16, -0.6], 'dark');
+	DOORS.push(b);
+}
+{
+	//porte de laboratoire (levante) : panneau blanc, hublot, bandes de sécurité
+	const b = new Builder('laboratory_door', { icon: 'item/laboratory_door', patches: { edge: paint('#d9dee2', 170), wood2: paint('#c7cdd2', 171),
+		metal: metal('#9ea3a6', 172, 0.5), metal2: metal('#6d7275', 173, 0.3), glassEdge: (c, r) => [120, 170, 170, 200] } });
+	const win = [4, 18.5, 12, 27];
+	b.leaf([win]).fill([0, 0, 16, 32], paint('#d9dee2', 170, 0.03)).op(cv => groove(cv, area(0.5, 0.5, 15.5, 31.5), 0.7));
+	b.fill([0, 2.5, 16, 6], (c, r) => ((c + r) % 8 < 4 ? [235, 190, 30, 255] : [30, 30, 32, 255]));
+	b.op(cv => groove(cv, area(0, 2.5, 16, 6), 0.6));
+	for (const r of [[3.5, 18, 12.5, 18.5], [3.5, 27, 12.5, 27.5], [3.5, 18.5, 4, 27], [12, 18.5, 12.5, 27]])
+	{
+		b.add([r[0], r[1], 0], [r[2], r[3], 0.5], 'metal2', true).add([r[0], r[1], 2.5], [r[2], r[3], 3], 'metal2', true);
+		b.fill(r, metal('#6d7275', 174, 0.3));
+	}
+	b.glass(win, glass('#cfe6ee', 175, 75));
+	b.panel([3, 9, 13, 15.5], paint('#c7cdd2', 171, 0.03), { str: 0.6, depth: 0.3 });
+	b.add([7, 11.5, -0.5], [9, 12.5, 0.2], 'metal').add([7, 11.5, 2.8], [9, 12.5, 3.5], 'metal');
+	b.op(cv =>
+	{
+		//voyant d'état vert
+		const a = area(13.5, 20, 14.5, 21);
+		fillArea(cv, a, (c, r) => [60, 220, 110, 255]);
+	});
+	DOORS.push(b);
+}
+{
+	//porte d'usine (s'ouvre en deux) : tôle rivetée, nervures, bandes de danger à la jonction
+	const b = new Builder('factory_door', { icon: 'item/factory_door', patches: { edge: brushed('#7f8589', 180), wood2: brushed('#8a9094', 181),
+		metal: metal('#5a5f63', 182, 0.4), metal2: metal('#4a4e51', 183, 0.3) } });
+	b.leaf([]).fill([0, 0, 16, 32], brushed('#7f8589', 180)).op(cv => groove(cv, area(0.5, 0.5, 15.5, 31.5), 0.8));
+	b.fill([0, 14, 16, 18], (c, r) => ((c - r + 64) % 8 < 4 ? [235, 190, 30, 255] : [30, 30, 32, 255]));
+	b.op(cv =>
+	{
+		line(cv, 0, rowOf(16), 32, rowOf(16) + 1, 0.4);
+		groove(cv, area(0, 14, 16, 18), 0.6);
+	});
+	for (const y of [3, 7.5, 22.5, 27])
+	{
+		b.add([1.5, y, 0], [14.5, y + 1.5, 0.5], 'wood2', true).add([1.5, y, 2.5], [14.5, y + 1.5, 3], 'wood2', true);
+		b.op(cv => raisedPanel(cv, area(1.5, y, 14.5, y + 1.5), brushed('#8a9094', 184 + y), 1, true, 0.7));
+	}
+	b.studs([1, 4, 7, 9, 12, 15].flatMap(x => [[x, 1], [x, 12.5], [x, 19.5], [x, 31]]), [70, 74, 76], [180, 184, 186]);
+	DOORS.push(b);
+}
+{
+	//porte shoji (coulissante) : cadre sombre, quadrillage kumiko, papier washi translucide
+	const base = '#3b2a1c', b = new Builder('shoji_door', { icon: 'item/shoji_door', patches: woodPatches(base, 190), });
+	b.patches.glassEdge = (c, r) => [235, 228, 210, 230];
+	const pane = [1.5, 1.5, 14.5, 30.5];
+	b.leaf([pane], 'edge', 0.75, 2.25).fill([0, 0, 16, 32], wood(base, 191, true)).op(cv => groove(cv, area(0, 0, 16, 32), 0.6));
+	b.glass(pane, (c, r) => [...mul([240, 233, 214], 0.96 + 0.06 * hash(c, r, 7) + 0.03 * Math.sin(r * 0.7)), 225], 0);
+	b.bars(pane, 2, 6, 0.45, wood(tint(base, 1.15), 192, true), 'wood2', 1.05, 1.95);
+	b.op(cv =>
+	{
+		//hikite : creux rond pour tirer
+		disc(cv, colOf(13.75) + 0.5, rowOf(16), 1.6, [30, 22, 15]);
+		disc(cv, colOf(13.75) + 0.5, rowOf(16), 0.8, [55, 42, 30]);
+	});
+	b.add([13.25, 15.25, 0.6], [14.25, 16.75, 0.75], 'dark', true).add([13.25, 15.25, 2.25], [14.25, 16.75, 2.4], 'dark', true);
+	DOORS.push(b);
+}
+{
+	//rideaux : plis verticaux, ourlet, anneaux sur la tringle (un modèle, une texture par couleur)
+	const COLORS = { white: '#e9ecec', orange: '#f07613', magenta: '#bd44b3', light_blue: '#3aafd9', yellow: '#f8c627', lime: '#70b919',
+		pink: '#ed8dac', gray: '#3e4447', light_gray: '#8e8e86', cyan: '#158991', purple: '#792aac', blue: '#35399d', brown: '#724728',
+		green: '#546d1b', red: '#a12722', black: '#2a2b2f' };
+	let first = true;
+	for (const [color, base] of Object.entries(COLORS))
+	{
+		const tex = color === 'light_gray' ? 'silver' : color;
+		const b = new Builder('curtain_' + color, { obj: 'curtain', tex: 'block/curtain_3d/' + color, icon: 'item/curtains/curtain_' + tex,
+			skipObj: !first, patches: { edge: paint(tint(base, 0.85), 200), metal: metal('#b8913a', 201, 0.4) } });
+		first = false;
+		for (let i = 0; i < 8; i++)
+		{
+			const z = i % 2 ? [1.4, 2.4] : [0.6, 1.6];
+			b.add([i * 2, 0, z[0]], [i * 2 + 2, 30.5, z[1]], 'edge', true);
+		}
+		b.fill([0, 0, 16, 30.5], (c, r) =>
+		{
+			const t = (c % 4) / 4;
+			const k = 0.82 + 0.26 * Math.sin(t * Math.PI * 2 + 0.6) * 0.5 + 0.13 + 0.03 * hash(c, r, 3) + 0.02 * Math.sin(r * 0.9 + c);
+			const hem = r > 58 ? 0.85 : r < 8 && r % 3 === 0 ? 0.9 : 1;
+			return [...mul(hex(base), k * hem), 255];
+		});
+		for (let i = 0; i < 4; i++)
+		{
+			const x = 1.5 + i * 4.3;
+			b.add([x, 30, 0.9], [x + 1, 31.5, 2.1], 'metal');
+		}
+		b.add([0, 31.3, 1.2], [16, 31.9, 1.8], 'metal');
+		DOORS.push(b);
+	}
+}
+//#end
+
+//#region génération
 const FACES = {
-	//coins vus de l'extÃ©rieur : haut-gauche, bas-gauche, bas-droite, haut-droite
+	//coins vus de l'extérieur : haut-gauche, bas-gauche, bas-droite, haut-droite
 	north: (a, b) => [[b[0], b[1], a[2]], [b[0], a[1], a[2]], [a[0], a[1], a[2]], [a[0], b[1], a[2]]],
 	south: (a, b) => [[a[0], b[1], b[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]]],
 	west: (a, b) => [[a[0], b[1], a[2]], [a[0], a[1], a[2]], [a[0], a[1], b[2]], [a[0], b[1], b[2]]],
@@ -632,7 +1195,7 @@ function faceUV(cube, dir, corners, idx)
 	const [w, h] = faceSize(dir, cube.f, cube.t);
 	const k = PATCH[cube.mat];
 	const tall = h > w;
-	//la longueur de la face suit la longueur de la bande (32 px), l'Ã©paisseur sa hauteur (8 px)
+	//la longueur de la face suit la longueur de la bande (32 px), l'épaisseur sa hauteur (8 px)
 	const len = Math.min(32, Math.max(1, (tall ? h : w) * 2)), th = Math.min(8, Math.max(1, (tall ? w : h) * 2));
 	const ou = Math.floor(hash(idx, k, 5) * (32 - len)), ov = Math.floor(hash(idx, k, 9) * (8 - th));
 	const u0 = 32 + ou, v0 = k * 8 + ov, u1 = u0 + len, v1 = v0 + th;
@@ -649,7 +1212,7 @@ function rotateZ(p, c, deg)
 function build(door)
 {
 	const cv = new Canvas(S, S);
-	//bandes de matiÃ¨re
+	//bandes de matière
 	for (const [name, fn] of Object.entries(door.patches))
 	{
 		const k = PATCH[name];
@@ -662,32 +1225,51 @@ function build(door)
 	}
 	door.paint(cv);
 
-	const obj = ['# ' + door.name + ' - gÃ©nÃ©rÃ© par tools/gen_realistic_doors.js', 'o door'];
-	const vs = [], vts = [], fs_ = [], preview = [];
-	door.cubes.forEach((cube, idx) =>
+	//les cubes à cheval sur les deux blocs sont coupés en y = 16 : groupe « bottom » (bloc du bas) et « top » (bloc du haut),
+	//animés séparément par les mouvements fractionnés
+	const halves = { bottom: [], top: [] };
+	for (const cube of door.cubes)
 	{
-		const center = [(cube.f[0] + cube.t[0]) / 2, (cube.f[1] + cube.t[1]) / 2, 0];
-		const pv = { from: cube.f, to: cube.t, rotZ: cube.rotZ || 0, faces: {} };
-		for (const dir of Object.keys(FACES))
+		if (!cube.rotZ && cube.f[1] < 16 && cube.t[1] > 16)
 		{
-			const corners = FACES[dir](cube.f, cube.t);
-			const uv = faceUV(cube, dir, corners, idx * 6 + Object.keys(FACES).indexOf(dir));
-			const pts = cube.rotZ ? corners.map(p => rotateZ(p, center, cube.rotZ)) : corners;
-			const ids = [];
-			for (let i = 0; i < 4; i++)
-			{
-				vs.push(pts[i].map(v => (v / 16).toFixed(5)).join(' '));
-				vts.push((uv[i][0] / S).toFixed(5) + ' ' + (1 - uv[i][1] / S).toFixed(5));
-				ids.push(vs.length + '/' + vts.length);
-			}
-			fs_.push('f ' + ids.join(' '));
-			pv.faces[dir] = { uv: [uv[0][0], uv[0][1], uv[2][0], uv[2][1]], rotation: (uv[1][0] !== uv[0][0] ? 90 : 0) };
+			halves.bottom.push({ ...cube, t: [cube.t[0], 16, cube.t[2]] });
+			halves.top.push({ ...cube, f: [cube.f[0], 16, cube.f[2]] });
 		}
-		preview.push(pv);
-	});
-	obj.push(...vs.map(v => 'v ' + v), ...vts.map(v => 'vt ' + v), ...fs_);
+		else
+			halves[(cube.f[1] + cube.t[1]) / 2 < 16 ? 'bottom' : 'top'].push(cube);
+	}
+	const obj = ['# ' + door.name + ' - généré par tools/gen_realistic_doors.js'];
+	const vs = [], vts = [], body = [], preview = [];
+	let idx = 0;
+	for (const [half, cubes] of Object.entries(halves))
+	{
+		body.push('o ' + half);
+		for (const cube of cubes)
+		{
+			const center = [(cube.f[0] + cube.t[0]) / 2, (cube.f[1] + cube.t[1]) / 2, 0];
+			const pv = { from: cube.f, to: cube.t, rotZ: cube.rotZ || 0, faces: {} };
+			for (const dir of Object.keys(FACES))
+			{
+				const corners = FACES[dir](cube.f, cube.t);
+				const uv = faceUV(cube, dir, corners, idx * 6 + Object.keys(FACES).indexOf(dir));
+				const pts = cube.rotZ ? corners.map(p => rotateZ(p, center, cube.rotZ)) : corners;
+				const ids = [];
+				for (let i = 0; i < 4; i++)
+				{
+					vs.push(pts[i].map(v => (v / 16).toFixed(5)).join(' '));
+					vts.push((uv[i][0] / S).toFixed(5) + ' ' + (1 - uv[i][1] / S).toFixed(5));
+					ids.push(vs.length + '/' + vts.length);
+				}
+				body.push('f ' + ids.join(' '));
+				pv.faces[dir] = { uv: [uv[0][0], uv[0][1], uv[2][0], uv[2][1]], rotation: (uv[1][0] !== uv[0][0] ? 90 : 0) };
+			}
+			preview.push(pv);
+			idx++;
+		}
+	}
+	obj.push(...vs.map(v => 'v ' + v), ...vts.map(v => 'vt ' + v), ...body);
 
-	//icÃ´ne : la face de la porte rÃ©duite (32x64 -> 8x16), centrÃ©e
+	//icône : la face de la porte réduite (32x64 -> 8x16), centrée
 	const icon = new Canvas(16, 16);
 	for (let y = 0; y < 16; y++)
 		for (let x = 0; x < 8; x++)
@@ -704,21 +1286,28 @@ function build(door)
 			const col = acc[3] > 0 ? [acc[0] / acc[3], acc[1] / acc[3], acc[2] / acc[3]] : [0, 0, 0];
 			icon.set(x + 4, y, col, Math.max(a, door.translucent ? 0.75 : a) * 255);
 		}
-	//contour sombre de l'icÃ´ne pour la lisibilitÃ©
+	//contour sombre de l'icône pour la lisibilité
 	for (let y = 0; y < 16; y++)
 	{
 		icon.shade(4, y, 0.75);
 		icon.shade(11, y, 0.75);
 	}
 
-	fs.mkdirSync(path.join(ASSETS, 'obj'), { recursive: true });
-	fs.mkdirSync(path.join(ASSETS, 'textures/block'), { recursive: true });
-	fs.mkdirSync(path.join(ASSETS, 'textures/item'), { recursive: true });
+	//chemins : obj/<obj>.obj, textures/<tex>.png, textures/<icon>.png (icon null = item vanilla, pas d'icône)
+	const objName = door.obj || door.name, tex = door.tex || 'block/' + door.name;
+	const iconPath = door.icon === undefined ? 'item/' + door.name : door.icon;
+	const out = p =>
+	{
+		fs.mkdirSync(path.dirname(p), { recursive: true });
+		return p;
+	};
 	fs.mkdirSync(PREVIEW, { recursive: true });
 	const png = cv.png();
-	fs.writeFileSync(path.join(ASSETS, 'obj', door.name + '.obj'), obj.join('\n') + '\n');
-	fs.writeFileSync(path.join(ASSETS, 'textures/block', door.name + '.png'), png);
-	fs.writeFileSync(path.join(ASSETS, 'textures/item', door.name + '.png'), icon.png());
+	if (!door.skipObj)
+		fs.writeFileSync(out(path.join(ASSETS, 'obj', objName + '.obj')), obj.join('\n') + '\n');
+	fs.writeFileSync(out(path.join(ASSETS, 'textures', tex + '.png')), png);
+	if (iconPath)
+		fs.writeFileSync(out(path.join(ASSETS, 'textures', iconPath + '.png')), icon.png());
 	fs.writeFileSync(path.join(PREVIEW, door.name + '.json'),
 		JSON.stringify({ name: door.name, texture: 'data:image/png;base64,' + png.toString('base64'), cubes: preview }));
 	console.log(door.name + ' : ' + door.cubes.length + ' cubes');

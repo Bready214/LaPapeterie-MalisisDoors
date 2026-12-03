@@ -116,7 +116,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity>
 		DoorDescriptor desc = ((IDescriptorProvider) block).getDescriptor();
 		if (desc.model != null)
 		{
-			renderModel(pose, buffers, model.get("bottom"), desc, te.isHingeLeft(), RenderUtil.maxLight(lightBottom, lightTop));
+			renderModel(pose, buffers, model, desc, te.isHingeLeft(), lightBottom, lightTop);
 			return;
 		}
 		VertexConsumer vc = buffers.getBuffer(renderType(desc.isTranslucent() || model.get("bottom").alpha < 255));
@@ -153,26 +153,32 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity>
 	}
 
 	/**
-	 * Draws a 3D door (both blocks) from its OBJ model. Models are built with the hinge on the right (x = 0) : they are mirrored
-	 * for left hinged doors. No culling, so the mirrored faces stay visible ; translucent for the glass.
+	 * Draws a 3D door (both blocks) from its OBJ model : the "bottom" and "top" groups follow the matching parts, so every movement
+	 * (split doors included) works. Models are built with the hinge on the right (x = 0) : they are mirrored for left hinged doors.
+	 * No culling, so the mirrored faces stay visible ; translucent for the glass.
 	 */
-	public static void renderModel(PoseStack pose, MultiBufferSource buffers, Part part, DoorDescriptor desc, boolean hingeLeft, int light)
+	public static void renderModel(PoseStack pose, MultiBufferSource buffers, Model model, DoorDescriptor desc, boolean hingeLeft, int lightBottom,
+			int lightTop)
 	{
-		if (part.hidden || part.alpha <= 0)
-			return;
 		ObjModel m = ObjModel.get(desc.model);
 		TextureAtlasSprite s = RenderUtil.sprite(desc.upperTexture);
 		VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
-		pose.pushPose();
-		RenderUtil.applyPart(pose, part);
-		if (hingeLeft)
+		for (String half : new String[] { "bottom", "top" })
 		{
-			pose.translate(1, 0, 0);
-			pose.scale(-1, 1, 1);
+			Part part = model.get(half);
+			ObjModel.Group g = m.group(half);
+			if (g == null || part.hidden || part.alpha <= 0)
+				continue;
+			pose.pushPose();
+			RenderUtil.applyPart(pose, part);
+			if (hingeLeft)
+			{
+				pose.translate(1, 0, 0);
+				pose.scale(-1, 1, 1);
+			}
+			RenderUtil.obj(pose, vc, g, s, 0xFFFFFF, part.alpha, half.equals("top") ? lightTop : lightBottom);
+			pose.popPose();
 		}
-		for (ObjModel.Group g : m.groups())
-			RenderUtil.obj(pose, vc, g, s, 0xFFFFFF, part.alpha, light);
-		pose.popPose();
 	}
 
 	/** Draws one half of a regular door, with MalisisDoors' DoorIconProvider texture layout. */

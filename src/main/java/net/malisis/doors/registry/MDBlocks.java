@@ -110,7 +110,7 @@ public final class MDBlocks
 		for (Wood w : Wood.values())
 		{
 			DoorDescriptor d = new DoorDescriptor().sound(w.doorSound)
-					.textures(mc("block/" + w.name + "_door_top"), mc("block/" + w.name + "_door_bottom"), null);
+					.model(w.name + "_door");
 			WOOD_DOORS.put(w, door(w.name + "_door", BlockBehaviour.Properties.copy(w.door).dynamicShape(), w.setType, d, () -> w.door.asItem()));
 
 			DoorDescriptor t = new DoorDescriptor().movement("trap_door").sound(w.trapdoorSound)
@@ -129,7 +129,7 @@ public final class MDBlocks
 
 		IRON_DOOR = door("iron_door", BlockBehaviour.Properties.copy(Blocks.IRON_DOOR).dynamicShape(), BlockSetType.IRON,
 				new DoorDescriptor().sound("iron_door").redstone(RedstoneBehavior.REDSTONE_ONLY)
-						.textures(mc("block/iron_door_top"), mc("block/iron_door_bottom"), null),
+						.model("iron_door"),
 				() -> Blocks.IRON_DOOR.asItem());
 		IRON_TRAPDOOR = BLOCKS.register("iron_trapdoor",
 				() -> new MTrapDoorBlock(BlockBehaviour.Properties.copy(Blocks.IRON_TRAPDOOR).dynamicShape(), BlockSetType.IRON,
@@ -140,17 +140,17 @@ public final class MDBlocks
 
 		//MalisisDoors doors
 		WOOD_SLIDING_DOOR = modDoor("wood_sliding_door", wood(2), BlockSetType.OAK,
-				new DoorDescriptor().movement("sliding_door").sound("glass_door").textures("sliding_door_wood").translucent());
+				new DoorDescriptor().movement("sliding_door").sound("glass_door").model("wood_sliding_door"));
 		IRON_SLIDING_DOOR = modDoor("iron_sliding_door", metal(3), BlockSetType.IRON, new DoorDescriptor().movement("sliding_door")
-				.sound("glass_door").redstone(RedstoneBehavior.REDSTONE_ONLY).textures("sliding_door_iron").translucent());
+				.sound("glass_door").redstone(RedstoneBehavior.REDSTONE_ONLY).model("iron_sliding_door"));
 		JAIL_DOOR = modDoor("jail_door", metal(5), BlockSetType.IRON, new DoorDescriptor().movement("sliding_door").sound("jail_door")
-				.redstone(RedstoneBehavior.REDSTONE_ONLY).openingTime(12).textures("jail_door"));
+				.redstone(RedstoneBehavior.REDSTONE_ONLY).openingTime(12).model("jail_door"));
 		LABORATORY_DOOR = modDoor("laboratory_door", metal(4), BlockSetType.IRON,
-				new DoorDescriptor().movement("sliding_up_door").sound("pneumatic_door").openingTime(12).doubleDoor(false).textures("laboratory_door"));
+				new DoorDescriptor().movement("sliding_up_door").sound("pneumatic_door").openingTime(12).doubleDoor(false).model("laboratory_door"));
 		FACTORY_DOOR = modDoor("factory_door", metal(4), BlockSetType.IRON,
-				new DoorDescriptor().movement("sliding_split_door").sound("pneumatic_door").openingTime(12).textures("factory_door"));
+				new DoorDescriptor().movement("sliding_split_door").sound("pneumatic_door").openingTime(12).model("factory_door"));
 		SHOJI_DOOR = modDoor("shoji_door", doorProps(MapColor.WOOD, 1, SoundType.WOOL).ignitedByLava(), BlockSetType.OAK,
-				new DoorDescriptor().movement("sliding_door").sound("shoji_door").openingTime(20).textures("shoji_door").translucent());
+				new DoorDescriptor().movement("sliding_door").sound("shoji_door").openingTime(20).model("shoji_door"));
 
 		//La Papeterie : portes réalistes en 3D (tools/gen_realistic_doors.js)
 		ENTRANCE_DOOR = modDoor("entrance_door", wood(3.5F), BlockSetType.OAK,
@@ -166,9 +166,8 @@ public final class MDBlocks
 
 		for (DyeColor color : DyeColor.values())
 		{
-			String tex = color == DyeColor.LIGHT_GRAY ? "silver" : color.getName();
 			DoorDescriptor d = new DoorDescriptor().movement("curtain").sound("silent_door").openingTime(6)
-					.textures("curtains/curtain_" + tex);
+					.model("curtain", "block/curtain_3d/" + color.getName());
 			CURTAINS.put(color, modDoor("curtain_" + color.getName(), doorProps(color.getMapColor(), 2, SoundType.WOOL).ignitedByLava(),
 					BlockSetType.OAK, d));
 		}

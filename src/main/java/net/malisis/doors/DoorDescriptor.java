@@ -79,8 +79,14 @@ public class DoorDescriptor
 	/** 3D door : obj/<name>.obj textured with block/<name> (the texture is also used for the break particles). */
 	public DoorDescriptor model(String name)
 	{
-		model = name;
-		return textures(MalisisDoors.rl("block/" + name), MalisisDoors.rl("block/" + name), null);
+		return model(name, "block/" + name);
+	}
+
+	/** 3D door : obj/<obj>.obj textured with <texture> (path in the block atlas, e.g. block/curtain_3d/red). */
+	public DoorDescriptor model(String obj, String texture)
+	{
+		model = obj;
+		return textures(MalisisDoors.rl(texture), MalisisDoors.rl(texture), null);
 	}
 
 	public DoorDescriptor movement(String id)
