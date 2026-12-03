@@ -183,7 +183,9 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity>
 		FaceTex[] t = new FaceTex[6];
 		t[Direction.DOWN.get3DDataValue()] = top ? null : upDown.flip(false, hingeLeft);
 		t[Direction.UP.get3DDataValue()] = top ? upDown.flip(false, hingeLeft) : null;
-		t[Direction.NORTH.get3DDataValue()] = frontTex.flip(hingeLeft, false);
+		//box() maps u=0 to the viewer's left on each face, i.e. x1 on NORTH and x0 on SOUTH : the two faces need opposite flips
+		//so that the hinge column of the texture stays on the hinge edge from both sides (like the vanilla door models)
+		t[Direction.NORTH.get3DDataValue()] = frontTex.flip(!hingeLeft, false);
 		t[Direction.SOUTH.get3DDataValue()] = frontTex.flip(hingeLeft, false);
 		t[Direction.WEST.get3DDataValue()] = west;
 		t[Direction.EAST.get3DDataValue()] = east;
