@@ -46,7 +46,8 @@ public final class MDBlockEntities
 			() -> BlockEntityType.Builder.of(FenceGateBlockEntity::new, MDBlocks.FENCE_GATES.stream().map(Supplier::get).toArray(Block[]::new))
 					.build(null));
 	public static final RegistryObject<BlockEntityType<GarageDoorBlockEntity>> GARAGE_DOOR = BLOCK_ENTITIES.register("garage_door",
-			() -> BlockEntityType.Builder.of(GarageDoorBlockEntity::new, MDBlocks.GARAGE_DOOR.get()).build(null));
+			() -> BlockEntityType.Builder.of(GarageDoorBlockEntity::new,
+					MDBlocks.GARAGE_DOORS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
 	public static final RegistryObject<BlockEntityType<BigDoorBlockEntity>> BIG_DOOR = BLOCK_ENTITIES.register("big_door",
 			() -> BlockEntityType.Builder.of(BigDoorBlockEntity::new, MDBlocks.BIG_DOORS.values().stream().map(Supplier::get).toArray(Block[]::new))
 					.build(null));

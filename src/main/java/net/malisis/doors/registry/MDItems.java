@@ -40,6 +40,7 @@ public final class MDItems
 	public static final RegistryObject<Item> RUSTY_HATCH, RUSTY_LADDER, RUSTY_HANDLE, HITECH_DOOR, FORCEFIELD_CONTROLLER, DOOR_FACTORY;
 	public static final RegistryObject<Item> DOOR_KEY, DOORBELL;
 	public static final List<RegistryObject<Item>> CURTAINS = new ArrayList<>();
+	public static final List<RegistryObject<Item>> GARAGE_DOORS = new ArrayList<>();
 	public static final Map<BigDoorBlock.Type, RegistryObject<Item>> BIG_DOORS = new EnumMap<>(BigDoorBlock.Type.class);
 
 	private static RegistryObject<Item> door(String name, Supplier<? extends Block> block, boolean tab)
@@ -90,6 +91,9 @@ public final class MDItems
 		SLIDING_TRAPDOOR = block("sliding_trapdoor", MDBlocks.SLIDING_TRAPDOOR, true);
 		CAMO_FENCE_GATE = block("camo_fence_gate", MDBlocks.CAMO_FENCE_GATE, true);
 		GARAGE_DOOR = block("garage_door", MDBlocks.GARAGE_DOOR, true);
+		for (var e : MDBlocks.GARAGE_DOORS.entrySet())
+			if (e.getKey() != net.malisis.doors.block.GarageDoorBlock.Style.SECTIONAL)
+				GARAGE_DOORS.add(block(e.getKey().id, e.getValue(), true));
 		for (BigDoorBlock.Type type : BigDoorBlock.Type.values())
 			BIG_DOORS.put(type, block(type.name, MDBlocks.BIG_DOORS.get(type), true));
 		RUSTY_HANDLE = ITEMS.register("rusty_handle", () -> new RenderedItem.Simple(new Item.Properties()));

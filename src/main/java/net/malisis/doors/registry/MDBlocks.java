@@ -64,6 +64,7 @@ public final class MDBlocks
 	public static final RegistryObject<MTrapDoorBlock> SLIDING_TRAPDOOR;
 	public static final RegistryObject<MFenceGateBlock> CAMO_FENCE_GATE;
 	public static final RegistryObject<GarageDoorBlock> GARAGE_DOOR;
+	public static final Map<GarageDoorBlock.Style, RegistryObject<GarageDoorBlock>> GARAGE_DOORS = new EnumMap<>(GarageDoorBlock.Style.class);
 	public static final RegistryObject<RustyHatchBlock> RUSTY_HATCH;
 	public static final RegistryObject<RustyLadderBlock> RUSTY_LADDER;
 	public static final RegistryObject<HitechDoorBlock> HITECH_DOOR;
@@ -195,7 +196,12 @@ public final class MDBlocks
 				"fence_gate", null));
 		FENCE_GATES.add(CAMO_FENCE_GATE);
 
-		GARAGE_DOOR = BLOCKS.register("garage_door", () -> new GarageDoorBlock(wood(2).pushReaction(PushReaction.BLOCK)));
+		for (GarageDoorBlock.Style style : GarageDoorBlock.Style.values())
+		{
+			BlockBehaviour.Properties p = style == GarageDoorBlock.Style.WOOD ? wood(2) : metal(3);
+			GARAGE_DOORS.put(style, BLOCKS.register(style.id, () -> new GarageDoorBlock(p.pushReaction(PushReaction.BLOCK), style)));
+		}
+		GARAGE_DOOR = GARAGE_DOORS.get(GarageDoorBlock.Style.SECTIONAL);
 
 		for (BigDoorBlock.Type type : BigDoorBlock.Type.values())
 		{

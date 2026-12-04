@@ -39,7 +39,6 @@
     "malisisdoors:saloon_door",
     "malisisdoors:custom_door",
     "malisisdoors:camo_fence_gate",
-    "malisisdoors:garage_door",
     "malisisdoors:carriage_door",
     "malisisdoors:medieval_door",
     "malisisdoors:entrance_door",
@@ -66,6 +65,7 @@
     "malisisdoors:big_door_birch_3x3",
     "malisisdoors:big_door_jungle_3x3",
     "malisisdoors:big_door_acacia_3x3",
-    "malisisdoors:big_door_dark_oak_3x3"
+    "malisisdoors:big_door_dark_oak_3x3",
+    "malisisdoors:garage_door_wood"
   ]
 }

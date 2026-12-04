@@ -102,8 +102,8 @@
   "item.malisisdoors.sliding_trapdoor": "Sliding Trapdoor",
   "block.malisisdoors.camo_fence_gate": "Camo Fence Gate",
   "item.malisisdoors.camo_fence_gate": "Camo Fence Gate",
-  "block.malisisdoors.garage_door": "Garage Door",
-  "item.malisisdoors.garage_door": "Garage Door",
+  "block.malisisdoors.garage_door": "Sectional Garage Door",
+  "item.malisisdoors.garage_door": "Sectional Garage Door",
   "block.malisisdoors.carriage_door": "Carriage Door",
   "item.malisisdoors.carriage_door": "Carriage Door",
   "block.malisisdoors.medieval_door": "Medieval Door",
@@ -266,5 +266,15 @@
   "message.malisisdoors.already_keyed": "This door already has a lock: you need its key to copy it",
   "message.malisisdoors.wrong_key": "This key doesn't fit this door",
   "message.malisisdoors.no_key": "You don't have the key to this door",
-  "message.malisisdoors.no_lock": "This door has no lock: use a blank key on it"
+  "message.malisisdoors.no_lock": "This door has no lock: use a blank key on it",
+  "block.malisisdoors.garage_door_windows": "Garage Door with Portholes",
+  "item.malisisdoors.garage_door_windows": "Garage Door with Portholes",
+  "block.malisisdoors.garage_door_glass": "Glazed Garage Door",
+  "item.malisisdoors.garage_door_glass": "Glazed Garage Door",
+  "block.malisisdoors.garage_door_wood": "Wooden Garage Door",
+  "item.malisisdoors.garage_door_wood": "Wooden Garage Door",
+  "block.malisisdoors.garage_door_tilt": "Tilting Garage Door",
+  "item.malisisdoors.garage_door_tilt": "Tilting Garage Door",
+  "block.malisisdoors.garage_door_roller": "Roller Shutter Garage Door",
+  "item.malisisdoors.garage_door_roller": "Roller Shutter Garage Door"
 }

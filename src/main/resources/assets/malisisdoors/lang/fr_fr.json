@@ -102,8 +102,8 @@
   "item.malisisdoors.sliding_trapdoor": "Trappe coulissante",
   "block.malisisdoors.camo_fence_gate": "Portillon camouflé",
   "item.malisisdoors.camo_fence_gate": "Portillon camouflé",
-  "block.malisisdoors.garage_door": "Porte de garage",
-  "item.malisisdoors.garage_door": "Porte de garage",
+  "block.malisisdoors.garage_door": "Porte de garage sectionnelle",
+  "item.malisisdoors.garage_door": "Porte de garage sectionnelle",
   "block.malisisdoors.carriage_door": "Porte cochère",
   "item.malisisdoors.carriage_door": "Porte cochère",
   "block.malisisdoors.medieval_door": "Porte médiévale",
@@ -266,5 +266,15 @@
   "message.malisisdoors.already_keyed": "Cette porte a déjà une serrure : il faut sa clé pour en faire un double",
   "message.malisisdoors.wrong_key": "Cette clé ne correspond pas à cette porte",
   "message.malisisdoors.no_key": "Tu n'as pas la clé de cette porte",
-  "message.malisisdoors.no_lock": "Cette porte n'a pas de serrure : utilise une clé vierge dessus"
+  "message.malisisdoors.no_lock": "Cette porte n'a pas de serrure : utilise une clé vierge dessus",
+  "block.malisisdoors.garage_door_windows": "Porte de garage à hublots",
+  "item.malisisdoors.garage_door_windows": "Porte de garage à hublots",
+  "block.malisisdoors.garage_door_glass": "Porte de garage vitrée",
+  "item.malisisdoors.garage_door_glass": "Porte de garage vitrée",
+  "block.malisisdoors.garage_door_wood": "Porte de garage en bois",
+  "item.malisisdoors.garage_door_wood": "Porte de garage en bois",
+  "block.malisisdoors.garage_door_tilt": "Porte de garage basculante",
+  "item.malisisdoors.garage_door_tilt": "Porte de garage basculante",
+  "block.malisisdoors.garage_door_roller": "Rideau métallique",
+  "item.malisisdoors.garage_door_roller": "Rideau métallique"
 }

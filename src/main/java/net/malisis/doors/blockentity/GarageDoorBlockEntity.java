@@ -5,6 +5,7 @@ import java.util.Set;
 
 import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.DoorState;
+import net.malisis.doors.block.GarageDoorBlock;
 import net.malisis.doors.registry.MDBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +19,8 @@ import net.minecraft.world.phys.AABB;
  */
 public class GarageDoorBlockEntity extends DoorBlockEntity
 {
-	public static final int MAX_OPEN_TIME = 10;
+	/** Ticks per block of height, plus a fixed start / stop time. */
+	public static final int MAX_OPEN_TIME = 14, EXTRA_TIME = 10;
 	private static final DoorDescriptor DESCRIPTOR = new DoorDescriptor().sound("silent_door").doubleDoor(false);
 
 	public GarageDoorBlockEntity(BlockPos pos, BlockState state)
@@ -58,7 +60,21 @@ public class GarageDoorBlockEntity extends DoorBlockEntity
 	@Override
 	public int getOpeningTime()
 	{
-		return getTopDoor().getDoors().size() * MAX_OPEN_TIME;
+		return getTopDoor().getDoors().size() * MAX_OPEN_TIME + EXTRA_TIME;
+	}
+
+	public GarageDoorBlock.Style style()
+	{
+		return getBlockState().getBlock() instanceof GarageDoorBlock b ? b.style : GarageDoorBlock.Style.SECTIONAL;
+	}
+
+	/** Opening progress, 0 closed to 1 opened. */
+	public float progress(float partialTick)
+	{
+		if (!isMoving())
+			return state == DoorState.OPENED || state == DoorState.OPENING ? 1 : 0;
+		float t = Math.min(1, Math.max(0, getElapsed(partialTick) / getOpeningTime()));
+		return state == DoorState.CLOSING ? 1 - t : t;
 	}
 
 	public GarageDoorBlockEntity getTopDoor()
@@ -80,7 +96,8 @@ public class GarageDoorBlockEntity extends DoorBlockEntity
 	{
 		if (level == null)
 			return null;
-		if (!(level.getBlockEntity(worldPosition.relative(dir)) instanceof GarageDoorBlockEntity te) || te.getDirection() != getDirection())
+		if (!(level.getBlockEntity(worldPosition.relative(dir)) instanceof GarageDoorBlockEntity te) || te.getDirection() != getDirection()
+				|| te.getBlockState().getBlock() != getBlockState().getBlock())
 			return null;
 		if (dir.getAxis() != Direction.Axis.Y)
 			return te;
@@ -145,6 +162,6 @@ public class GarageDoorBlockEntity extends DoorBlockEntity
 	public AABB getRenderBoundingBox()
 	{
 		int n = level != null ? getDoors().size() : 1;
-		return new AABB(worldPosition).inflate(n + 1);
+		return new AABB(worldPosition).inflate(n + 2);
 	}
 }

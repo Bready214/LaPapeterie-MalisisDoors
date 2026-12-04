@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.1.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.3.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-MIT-blue)
 
 Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. **Ce dépôt est bien la version 1.20.1, pas les anciennes sources 1.12.2.**
@@ -28,7 +28,7 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 
 ## ✨ Fonctionnalités
 
-- Portes animées et coulissantes, variantes décoratives, portes de garage et grandes portes.
+- Portes animées et coulissantes, variantes décoratives, grandes portes et **6 portes de garage réalistes** (voir plus bas).
 - Portes en 3D avec textures 64x64 : portes d'entrée, intérieure, vitrée, d'immeuble et de chalet, ainsi que les portes vanilla et celles du mod.
 - Trappes, rideaux, portes de saloon et autres blocs de construction.
 - **Toquer** aux portes (touche K), **clé de porte** pour les verrouiller (touche J ou clic droit avec la clé) et **sonnette** murale.
@@ -40,7 +40,7 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 ## 📦 Installation
 
 1. Créez une instance **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`lapapeterie_malisisdoors-1.1.0.jar`](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases/latest) depuis les [Releases](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases).
+2. Téléchargez [`lapapeterie_malisisdoors-1.3.0.jar`](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases/latest) depuis les [Releases](https://github.com/Bready214/LaPapeterie-MalisisDoors/releases).
 3. Placez le JAR dans `mods/`.
 4. Pour le multijoueur, installez le mod sur le serveur et les clients avec des versions compatibles.
 
@@ -56,6 +56,31 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 - **Sonnette** (bouton en pierre + redstone + pépite d'or) : se pose sur un mur et sonne au clic droit.
 - Dans la fabrique, en mode « Modifier », les réglages de la porte placée sont repris comme point de départ.
 - Les blocs multiblocs doivent être placés et conservés conformément à leur structure en jeu.
+
+### 🚗 Portes de garage
+
+Une porte de garage est une colonne de blocs posés les uns sur les autres ; plusieurs colonnes côte à côte forment une seule porte large. Elle s’ouvre **uniquement à la redstone** (levier, bouton, capteur…). Elle se pose côté rue : le tablier se range vers l’intérieur (Maj + clic pour inverser). Elle est fixée contre la face intérieure de l’ouverture, comme une vraie porte.
+
+| Porte | Mouvement | Recette (×6) |
+|---|---|---|
+| Porte de garage sectionnelle | panneaux blancs rainurés qui montent dans un rail vertical, prennent la courbe et filent sous le plafond | 5 lingots de fer + colorant blanc |
+| Porte de garage à hublots | sectionnelle anthracite, un hublot rond vitré sur le panneau du haut | 4 lingots de fer + vitre + colorant gris |
+| Porte de garage vitrée | sectionnelle à cadre aluminium noir, chaque panneau vitré | 2 lingots de fer + 4 vitres |
+| Porte de garage en bois | sectionnelle en lames de cèdre, rangée de fenêtres à croisillon en haut | 5 planches + vitre |
+| Porte de garage basculante | tablier d’une pièce à nervures : le haut glisse dans un rail, le bas bascule vers l’extérieur puis se range (débordante) | 5 lingots de fer + colorant jaune |
+| Rideau métallique | lames d’aluminium qui s’enroulent dans un coffre, entre deux coulisses | 4 lingots de fer + 2 barreaux de fer |
+
+- Modèles 3D : épaisseur du tablier, charnières et galets visibles côté garage, rails et courbe (sectionnelles), rail haut et bras (basculante), coffre, lame finale et coulisses (rideau). Les rails ne sont dessinés que sur les deux côtés extérieurs de la porte.
+- Animation adoucie (démarrage et arrêt progressifs), d’environ 0,7 s par bloc de hauteur ; on peut inverser le mouvement en cours de route.
+- **Les vitres sont vraiment transparentes** (rendu translucide) : on voit à travers les hublots, la porte vitrée et les fenêtres de la porte en bois.
+- Les sectionnelles et la basculante se rangent sous le plafond : prévoyez un bloc d’air au-dessus de la hauteur de la porte, côté garage.
+- Textures dessinées pour chaque niveau de qualité (16 à 512 px et Réaliste avec usure, rayures et rouille) par ery_low : 16 px
+low : 32 px
+défaut : 64 px
+high : 128 px
+very_high : 256 px
+ultra : 512 px
+realistic : 512 px.
 
 ## 💬 Commandes et configuration
 

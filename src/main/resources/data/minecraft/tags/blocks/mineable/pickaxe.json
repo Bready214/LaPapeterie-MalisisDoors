@@ -17,6 +17,11 @@
     "malisisdoors:big_door_rusty_3x3",
     "malisisdoors:glass_door",
     "malisisdoors:metal_door",
-    "malisisdoors:doorbell"
+    "malisisdoors:doorbell",
+    "malisisdoors:garage_door",
+    "malisisdoors:garage_door_windows",
+    "malisisdoors:garage_door_glass",
+    "malisisdoors:garage_door_tilt",
+    "malisisdoors:garage_door_roller"
   ]
 }
