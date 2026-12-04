@@ -71,6 +71,8 @@ Le fichier est créé par Forge au premier lancement. Les réglages de portes in
 
 ### 🖼️ Qualité des textures
 
+**Niveau Réaliste (portes 3D)** : `REAL=1 node tools/gen_realistic_doors.js` redessine chaque porte en 512x512 directement, sans agrandir l’image 64. Ça donne des biseaux continus, des fibres et pores du bois, de la tôle brossée, des rivets bombés et une laque « peau d’orange ». Les poignées, barres et gonds deviennent de vrais cylindres à 8 faces. Les fichiers vont dans `lapapeterie_quality/realistic/` (textures + OBJ) et sont utilisés quand La Papeterie - Qualité est réglé sur Réaliste.
+
 Les textures sont en **64x64 par défaut** (qualité Moyenne). Avec [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite), chaque joueur choisit la qualité de ce mod : très basse (16x16), basse (32x32), moyenne (64x64), haute (128x128), très haute (256x256) ou ultra (512x512).
 Les textures d'origine sont gardées dans `src/main/resources/lapapeterie_quality/very_low/` (16x16) et `low/` (32x32) ; une texture faite à la main pour un niveau se range dans `lapapeterie_quality/<niveau>/assets/...`. Les autres niveaux sont générés par La Papeterie - Qualité.
 Pour repasser une texture ajoutée en 64x64 : `java tools/Upscale64.java .` (l'original est sauvegardé automatiquement dans le bon niveau).

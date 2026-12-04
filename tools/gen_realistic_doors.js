@@ -16,6 +16,10 @@ const ROOT = path.join(__dirname, '..');
 const ASSETS = path.join(ROOT, 'src/main/resources/assets/malisisdoors');
 const PREVIEW = path.join(ROOT, 'build/realistic_doors');
 const S = 64;
+// Niveau « Réaliste » (La Papeterie - Qualité) : REAL=1 dessine les mêmes portes en 512x512 (K = 8 pixels fins par pixel),
+// dans lapapeterie_quality/realistic/ ; les modèles OBJ et les icônes ne changent pas.
+const K = process.env.REAL ? 8 : 1;
+const OUT_ASSETS = K > 1 ? path.join(ROOT, 'src/main/resources/lapapeterie_quality/realistic/assets/malisisdoors') : null;
 
 //#region utilitaires
 function rng(seed)
@@ -50,13 +54,31 @@ function mix(a, b, t)
 
 class Canvas
 {
-	constructor(w, h)
+	constructor(w, h, k = 1)
 	{
-		this.w = w;
-		this.h = h;
-		this.d = new Float32Array(w * h * 4);
+		this.k = k;
+		this.w = w * k;
+		this.h = h * k;
+		this.d = new Float32Array(this.w * this.h * 4);
 	}
+	/** Pixel logique (bloc de k x k pixels fins). */
 	set(x, y, c, a = 255)
+	{
+		for (let j = 0; j < this.k; j++)
+			for (let i = 0; i < this.k; i++)
+				this.setF(x * this.k + i, y * this.k + j, c, a);
+	}
+	get(x, y)
+	{
+		return this.getF(Math.floor(x * this.k + this.k / 2), Math.floor(y * this.k + this.k / 2));
+	}
+	shade(x, y, k)
+	{
+		for (let j = 0; j < this.k; j++)
+			for (let i = 0; i < this.k; i++)
+				this.shadeF(x * this.k + i, y * this.k + j, k);
+	}
+	setF(x, y, c, a = 255)
 	{
 		if (x < 0 || y < 0 || x >= this.w || y >= this.h)
 			return;
@@ -66,12 +88,12 @@ class Canvas
 		this.d[i + 2] = c[2];
 		this.d[i + 3] = a;
 	}
-	get(x, y)
+	getF(x, y)
 	{
 		const i = (y * this.w + x) * 4;
 		return [this.d[i], this.d[i + 1], this.d[i + 2], this.d[i + 3]];
 	}
-	shade(x, y, k)
+	shadeF(x, y, k)
 	{
 		if (x < 0 || y < 0 || x >= this.w || y >= this.h)
 			return;
@@ -138,7 +160,14 @@ function wood(base, seed, vertical = true, contrast = 1)
 		const t = across + 1.6 * Math.sin(along * 0.11 + seed) + 1.2 * smooth1(along * 0.08 + across * 0.31, seed);
 		const g = 0.5 + 0.5 * Math.sin(t * 1.9 + seed * 3);
 		const fibre = hash(Math.floor(t * 1.3), 7, seed) > 0.86 ? 0.88 : 1;
-		const k = (0.9 + 0.13 * g * contrast) * fibre * (0.97 + 0.06 * hash(c, r, seed + 11));
+		let k = (0.9 + 0.13 * g * contrast) * fibre * (0.97 + 0.06 * hash(c, r, seed + 11));
+		if (K > 1)
+		{
+			//détail fin (Réaliste) : fibres serrées, pores allongés, légère variation
+			const fine = smooth1(t * 7.5 + 0.8 * smooth1(along * 0.6, seed + 3), seed + 5) - 0.5;
+			const pore = hash(Math.floor(t * 9), Math.floor(along * 1.5), seed + 7) > 0.9 ? 0.9 : 1;
+			k *= (1 + fine * 0.12) * pore * (0.985 + 0.03 * hash(Math.floor(c * K), Math.floor(r * K), seed + 13));
+		}
 		return [...mul(b, k), 255];
 	};
 }
@@ -146,6 +175,9 @@ function wood(base, seed, vertical = true, contrast = 1)
 function paint(base, seed, grain = 0.035)
 {
 	const b = hex(base);
+	if (K > 1) //laque : « peau d'orange » très douce
+		return (c, r) => [...mul(b, 1 - grain / 3 + grain * 0.5 * smooth1(c * 2.1 + smooth1(r * 2.3, seed) * 3, seed + 1)
+			+ 0.012 * hash(Math.floor(c * K), Math.floor(r * K), seed) + 0.015 * Math.sin(c * 0.9 + seed)), 255];
 	return (c, r) => [...mul(b, 1 - grain / 2 + grain * hash(c, r, seed) + 0.02 * Math.sin(c * 0.9 + seed)), 255];
 }
 /** Métal : brillance cylindrique sur la largeur de la bande + brossage. */
@@ -155,7 +187,9 @@ function metal(base, seed, shine = 0.35)
 	return (c, r) =>
 	{
 		const t = (r % 8) / 7;
-		const k = 0.78 + shine * Math.exp(-((t - 0.3) * (t - 0.3)) / 0.03) + 0.05 * hash(c, r, seed) + 0.08 * (1 - t);
+		let k = 0.78 + shine * Math.exp(-((t - 0.3) * (t - 0.3)) / 0.03) + 0.05 * hash(c, r, seed) + 0.08 * (1 - t);
+		if (K > 1) //micro-rayures le long de la pièce
+			k *= 0.97 + 0.06 * hash(Math.floor(c * 0.5), Math.floor(r * K * 1.5), seed + 3) * (hash(Math.floor(c * K), Math.floor(r * K), seed + 4) > 0.3 ? 1 : 0.5);
 		return [...mul(b, k), 255];
 	};
 }
@@ -163,6 +197,8 @@ function metal(base, seed, shine = 0.35)
 function brushed(base, seed)
 {
 	const b = hex(base);
+	if (K > 1) //brossage fin : une strie par pixel fin
+		return (c, r) => [...mul(b, 0.92 + 0.08 * smooth1(c * 0.7 + hash(0, Math.floor(r * K), seed) * 40, seed + Math.floor(r * K)) + 0.03 * hash(Math.floor(c * K), Math.floor(r * K), seed)), 255];
 	return (c, r) => [...mul(b, 0.9 + 0.1 * smooth1(c * 0.7 + hash(0, r, seed) * 40, seed + r) + 0.04 * hash(c, r, seed)), 255];
 }
 /** Verre : translucide, reflets en diagonale. */
@@ -189,12 +225,21 @@ function area(x0, y0, x1, y1)
 }
 function fillArea(cv, [c0, r0, c1, r1], fn)
 {
-	for (let r = r0; r < r1; r++)
-		for (let c = c0; c < c1; c++)
+	const k = cv.k;
+	for (let r = r0 * k; r < r1 * k; r++)
+		for (let c = c0 * k; c < c1 * k; c++)
 		{
-			const p = fn(c, r);
-			cv.set(c, r, p, p[3]);
+			const p = fn((c + 0.5) / k - 0.5 / k * (k > 1 ? 0 : 1), (r + 0.5) / k - 0.5 / k * (k > 1 ? 0 : 1));
+			cv.setF(c, r, p, p[3]);
 		}
+}
+/** Ombre sur une bande fine : i = distance au bord en pixels logiques (fractionnaire en haute résolution). */
+function bandShade(cv, c0, r0, c1, r1, f)
+{
+	const k = cv.k;
+	for (let r = Math.round(r0 * k); r < Math.round(r1 * k); r++)
+		for (let c = Math.round(c0 * k); c < Math.round(c1 * k); c++)
+			cv.shadeF(c, r, f(c / k, r / k));
 }
 /** Panneau en relief : biseau clair en haut / à gauche, sombre en bas / à droite (vue de face), ombre portée. */
 function raisedPanel(cv, a, fn, depth = 1, shadow = true, str = 1)
@@ -202,6 +247,36 @@ function raisedPanel(cv, a, fn, depth = 1, shadow = true, str = 1)
 	const k = f => 1 + (f - 1) * str;
 	fillArea(cv, a, fn);
 	const [c0, r0, c1, r1] = a;
+	if (cv.k > 1)
+	{
+		//biseau continu : la lumière vient d'en haut à gauche ; ombre portée douce
+		const kk = cv.k;
+		for (let r = r0 * kk; r < r1 * kk; r++)
+			for (let c = c0 * kk; c < c1 * kk; c++)
+			{
+				const dl = (c - c0 * kk) / kk, dr = (c1 * kk - 1 - c) / kk, dt = (r - r0 * kk) / kk, db = (r1 * kk - 1 - r) / kk;
+				const m = Math.min(dl, dr, dt, db);
+				if (m >= depth)
+					continue;
+				const t = m / depth;
+				let f = 1;
+				if (m === dt) f = 1.22 - 0.12 * t;
+				else if (m === dl) f = 1.12 - 0.06 * t;
+				else if (m === db) f = 0.7 + 0.18 * t;
+				else f = 0.8 + 0.12 * t;
+				cv.shadeF(c, r, k(f));
+			}
+		if (shadow)
+			for (let j = 0; j < kk; j++)
+			{
+				const f = k(0.8 + 0.2 * j / kk);
+				for (let c = c0 * kk + j; c < c1 * kk + j; c++)
+					cv.shadeF(c, r1 * kk + j, f);
+				for (let r = r0 * kk + j; r < r1 * kk + j; r++)
+					cv.shadeF(c1 * kk + j, r, Math.sqrt(f));
+			}
+		return;
+	}
 	for (let i = 0; i < depth; i++)
 	{
 		for (let c = c0 + i; c < c1 - i; c++)
@@ -227,6 +302,24 @@ function raisedPanel(cv, a, fn, depth = 1, shadow = true, str = 1)
 function groove(cv, [c0, r0, c1, r1], str = 1)
 {
 	const k = f => 1 + (f - 1) * str;
+	if (cv.k > 1)
+	{
+		//rainure : fond sombre en haut / à gauche, arête claire en bas / à droite, profil arrondi
+		const kk = cv.k, w = 1.2;
+		for (let r = r0 * kk; r < r1 * kk; r++)
+			for (let c = c0 * kk; c < c1 * kk; c++)
+			{
+				const x = c / kk, y = r / kk;
+				const dl = x - c0, dr = c1 - x, dt = y - r0, db = r1 - y;
+				const m = Math.min(dl, dr, dt, db);
+				if (m >= w)
+					continue;
+				const prof = Math.sin(Math.PI * m / w);
+				const lit = m === db || m === dr ? 1 : -1;
+				cv.shadeF(c, r, k(1 + lit * 0.12 * prof - 0.1 * (1 - prof)));
+			}
+		return;
+	}
 	//trait sombre fermé, reflet juste à l'intérieur en bas / à droite
 	for (let c = c0; c < c1; c++)
 	{
@@ -245,12 +338,41 @@ function groove(cv, [c0, r0, c1, r1], str = 1)
 }
 function line(cv, c0, r0, c1, r1, k)
 {
+	if (cv.k > 1)
+	{
+		//joint fin et net (moitié d'un pixel logique), bords adoucis
+		const kk = cv.k, cw = c1 - c0, rh = r1 - r0;
+		const vert = rh > cw;
+		const cx0 = vert ? c0 + cw * 0.25 : c0, cx1 = vert ? c1 - cw * 0.25 : c1, ry0 = vert ? r0 : r0 + rh * 0.25, ry1 = vert ? r1 : r1 - rh * 0.25;
+		bandShade(cv, cx0, ry0, cx1, ry1, (x, y) => k);
+		return;
+	}
 	for (let r = r0; r < r1; r++)
 		for (let c = c0; c < c1; c++)
 			cv.shade(c, r, k);
 }
 function disc(cv, cx, cy, rad, col, a = 255)
 {
+	if (cv.k > 1)
+	{
+		const kk = cv.k;
+		for (let r = Math.floor((cy - rad) * kk); r <= Math.ceil((cy + rad) * kk); r++)
+			for (let c = Math.floor((cx - rad) * kk); c <= Math.ceil((cx + rad) * kk); c++)
+			{
+				const dx = (c + 0.5) / kk - cx, dy = (r + 0.5) / kk - cy, d = Math.hypot(dx, dy);
+				if (d > rad)
+					continue;
+				const sh = 1 + 0.25 * (-(dx + dy) / Math.max(rad, 0.01)) * 0.7; //bombé, éclairé en haut à gauche
+				if (a < 255) //ombre / voile : mélangé à ce qui est dessous, opacité conservée
+				{
+					const p = cv.getF(c, r);
+					cv.setF(c, r, mix(p, col, a / 255 * (1 - d / rad * 0.5)), p[3]);
+				}
+				else
+					cv.setF(c, r, mul(col, sh), a);
+			}
+		return;
+	}
 	for (let r = Math.floor(cy - rad); r <= Math.ceil(cy + rad); r++)
 		for (let c = Math.floor(cx - rad); c <= Math.ceil(cx + rad); c++)
 			if ((c + 0.5 - cx) ** 2 + (r + 0.5 - cy) ** 2 <= rad * rad)
@@ -784,6 +906,14 @@ class Builder
 			for (const [x, y] of points)
 			{
 				const c = colOf(x), r = rowOf(y);
+				if (cv.k > 1)
+				{
+					//Réaliste : tête de rivet bombée, reflet et ombre portée
+					disc(cv, c + 1.15, r + 1.15, 0.95, [0, 0, 0], 70);
+					disc(cv, c + 1, r + 1, 0.85, mix(col, hi, 0.45));
+					disc(cv, c + 0.75, r + 0.75, 0.28, hi);
+					continue;
+				}
 				cv.set(c, r, hi);
 				cv.set(c + 1, r, col);
 				cv.set(c, r + 1, col);
@@ -1202,6 +1332,66 @@ function faceUV(cube, dir, corners, idx)
 	return tall ? [[u0, v0], [u1, v0], [u1, v1], [u0, v1]] : [[u0, v0], [u0, v1], [u1, v1], [u1, v0]];
 }
 
+/** Pièce métallique fine et allongée (poignée, barre, gond) : rendue en cylindre au niveau Réaliste. */
+function rod(cube)
+{
+	if (cube.proj || cube.rotZ || !(cube.mat === 'metal' || cube.mat === 'metal2'))
+		return false;
+	const d = [0, 1, 2].map(i => Math.abs(cube.t[i] - cube.f[i])).sort((a, b) => a - b);
+	return d[1] <= 1.3 && d[2] >= d[1] * 1.5;
+}
+
+/** Prisme à 8 faces dans la boîte du cube, le long de son plus grand côté ; quads [[point, uv] x 4], normales vers l'extérieur. */
+function prism(cube)
+{
+	const lo = cube.f.map((v, i) => Math.min(v, cube.t[i])), hi = cube.f.map((v, i) => Math.max(v, cube.t[i]));
+	const dims = [0, 1, 2].map(i => hi[i] - lo[i]);
+	const ax = dims.indexOf(Math.max(...dims));
+	const [a1, a2] = [0, 1, 2].filter(i => i !== ax);
+	const c = lo.map((v, i) => (v + hi[i]) / 2);
+	const r1 = dims[a1] / 2, r2 = dims[a2] / 2, N = 8;
+	const k = PATCH[cube.mat];
+	const P = (ang, t) =>
+	{
+		const p = [0, 0, 0];
+		p[ax] = t;
+		p[a1] = c[a1] + Math.cos(ang) * r1;
+		p[a2] = c[a2] + Math.sin(ang) * r2;
+		return p;
+	};
+	const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+	const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+	const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+	const orient = (q, out) =>
+	{
+		const n = cross(sub(q[1][0], q[0][0]), sub(q[2][0], q[0][0]));
+		return dot(n, out) >= 0 ? q : q.slice().reverse();
+	};
+	const quads = [];
+	for (let i = 0; i < N; i++)
+	{
+		const g0 = i / N * Math.PI * 2 + Math.PI / N, g1 = (i + 1) / N * Math.PI * 2 + Math.PI / N;
+		const v0 = k * 8 + i, v1 = v0 + 1;
+		const q = [[P(g0, hi[ax]), [62, v0]], [P(g0, lo[ax]), [34, v0]], [P(g1, lo[ax]), [34, v1]], [P(g1, hi[ax]), [62, v1]]];
+		const mid = (g0 + g1) / 2, out = [0, 0, 0];
+		out[a1] = Math.cos(mid);
+		out[a2] = Math.sin(mid);
+		quads.push(orient(q, out));
+	}
+	for (const [t, sign] of [[lo[ax], -1], [hi[ax], 1]])
+	{
+		const ring = [];
+		for (let i = 0; i < N; i++)
+			ring.push(P(i / N * Math.PI * 2 + Math.PI / N, t));
+		const out = [0, 0, 0];
+		out[ax] = sign;
+		const uv = [33, k * 8 + 1];
+		for (const [a, b, cc, d] of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]])
+			quads.push(orient([[ring[a], uv], [ring[b], uv], [ring[cc], uv], [ring[d], uv]], out));
+	}
+	return quads;
+}
+
 function rotateZ(p, c, deg)
 {
 	const r = deg * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
@@ -1211,16 +1401,16 @@ function rotateZ(p, c, deg)
 
 function build(door)
 {
-	const cv = new Canvas(S, S);
+	const cv = new Canvas(S, S, K);
 	//bandes de matière
 	for (const [name, fn] of Object.entries(door.patches))
 	{
 		const k = PATCH[name];
-		for (let r = 0; r < 8; r++)
-			for (let c = 0; c < 32; c++)
+		for (let r = 0; r < 8 * K; r++)
+			for (let c = 0; c < 32 * K; c++)
 			{
-				const p = fn(c, k * 8 + r);
-				cv.set(32 + c, k * 8 + r, p, p[3]);
+				const p = fn(c / K, k * 8 + r / K);
+				cv.setF(32 * K + c, k * 8 * K + r, p, p[3]);
 			}
 	}
 	door.paint(cv);
@@ -1246,6 +1436,23 @@ function build(door)
 		body.push('o ' + half);
 		for (const cube of cubes)
 		{
+			if (K > 1 && rod(cube))
+			{
+				//Réaliste : poignée / barre / gond en vrai cylindre (8 faces)
+				for (const q of prism(cube))
+				{
+					const ids = [];
+					for (const [p, uv] of q)
+					{
+						vs.push(p.map(v => (v / 16).toFixed(5)).join(' '));
+						vts.push((uv[0] / S).toFixed(5) + ' ' + (1 - uv[1] / S).toFixed(5));
+						ids.push(vs.length + '/' + vts.length);
+					}
+					body.push('f ' + ids.join(' '));
+				}
+				idx++;
+				continue;
+			}
 			const center = [(cube.f[0] + cube.t[0]) / 2, (cube.f[1] + cube.t[1]) / 2, 0];
 			const pv = { from: cube.f, to: cube.t, rotZ: cube.rotZ || 0, faces: {} };
 			for (const dir of Object.keys(FACES))
@@ -1296,6 +1503,19 @@ function build(door)
 	//chemins : obj/<obj>.obj, textures/<tex>.png, textures/<icon>.png (icon null = item vanilla, pas d'icône)
 	const objName = door.obj || door.name, tex = door.tex || 'block/' + door.name;
 	const iconPath = door.icon === undefined ? 'item/' + door.name : door.icon;
+	if (K > 1)
+	{
+		const f = path.join(OUT_ASSETS, 'textures', tex + '.png');
+		fs.mkdirSync(path.dirname(f), { recursive: true });
+		fs.writeFileSync(f, cv.png());
+		if (door.cubes.some(rod))
+		{
+			const o = path.join(OUT_ASSETS, 'obj', objName + '.obj');
+			fs.mkdirSync(path.dirname(o), { recursive: true });
+			fs.writeFileSync(o, obj.join(String.fromCharCode(10)) + String.fromCharCode(10));
+		}
+		return;
+	}
 	const out = p =>
 	{
 		fs.mkdirSync(path.dirname(p), { recursive: true });
