@@ -28,14 +28,37 @@ Portage pour Minecraft 1.20.1 du mod Malisis’ Doors original d’Ordinastie. *
 
 ## ✨ Fonctionnalités
 
-- Portes animées et coulissantes, variantes décoratives, grandes portes et **6 portes de garage réalistes** (voir plus bas).
-- Portes en 3D avec textures 64x64 : portes d'entrée, intérieure, vitrée, d'immeuble et de chalet, ainsi que les portes vanilla et celles du mod.
-- Trappes, rideaux, portes de saloon et autres blocs de construction.
-- **Toquer** aux portes (touche K), **clé de porte** pour les verrouiller (touche J ou clic droit avec la clé) et **sonnette** murale.
-- Porte à champ de force et mécanismes associés.
-- **Fabrique à portes** avec une interface de création et de configuration.
-- Options de mouvement, temporisation, fermeture automatique, détection et comportement redstone selon le type de porte.
-- Possibilité de remplacer le comportement de certaines portes, trappes et barrières vanilla par les variantes animées du mod.
+### 🚪 Portes
+- Portes animées pour toutes les essences vanilla (chêne, sapin, bouleau, acajou, acacia, chêne noir, palétuvier, cerisier, bambou, carmin, biscornu) et en fer.
+- Portes vitrées coulissantes en bois et en fer, porte shoji, porte de saloon (battante dans les deux sens).
+- Portes décoratives : porte de prison, de laboratoire, d'usine, renforcée, médiévale, porte cochère.
+- Portes en 3D : porte d'entrée, intérieure, vitrée, d'immeuble et de chalet, avec poignées et gonds en relief.
+- **Grandes doubles portes** multiblocs (chêne, sapin, bouleau, acajou, acacia, chêne noir, fer, fer rouillé).
+- **Porte hi-tech** coulissante sur plusieurs blocs.
+- **Porte personnalisée** : apparence et mouvement réglés dans l'assembleur de portes.
+
+### 🚗 Portes de garage
+- 6 modèles 3D animés : sectionnelle, à hublots, vitrée, en bois, basculante et rideau métallique (détails plus bas).
+- Colonnes juxtaposées qui forment une seule porte large, commande uniquement par redstone, vitres réellement transparentes.
+
+### 🪟 Trappes, portillons et rideaux
+- Trappes animées pour toutes les essences et en fer, **trappe coulissante**, **trappe rouillée** à poignée et **échelle rouillée**.
+- Portillons animés pour toutes les essences et **portillon camouflé** (prend l'apparence d'un bloc).
+- **Rideaux** dans les 16 couleurs.
+
+### 🔒 Sécurité et accès
+- **Clé de porte** pour verrouiller et déverrouiller (clic droit ou touche J), avec doubles de clé.
+- **Digicode** sur les portes qui le proposent.
+- **Toquer** aux portes (touche K) et **sonnette** murale.
+- **Champ de force** créé avec son contrôleur.
+
+### ⚙️ Mécanismes
+- **Assembleur de portes** : interface de création et de modification (reprend les réglages d'une porte posée).
+- Réglages par porte : mouvement, vitesse, temporisation, fermeture automatique, détection des joueurs et comportement redstone.
+- Remplacement optionnel des portes, trappes et portillons vanilla placés par leurs versions animées (`modifyVanillaDoors`).
+
+### 🖼️ Textures
+- Textures 64x64 par défaut, et dessinées pour chaque niveau de La Papeterie - Qualité (16 à 512 px, plus Réaliste pour les portes 3D et de garage).
 
 ## 📦 Installation
 
@@ -137,6 +160,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Calendrier du monde, heure et saisons. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
