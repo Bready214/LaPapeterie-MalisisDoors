@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "malisisdoors",
+  "version": "${version}",
+  "name": "La Papeterie - MalisisDoors",
+  "description": "Portage 1.20.1 de MalisisDoors (Ordinastie, MIT) : portes animees, portes coulissantes, rideaux, trappes, grandes portes, champ de force, assembleur de portes et digicode.",
+  "authors": [
+    "Ordinastie (original), port 1.20.1 par Bready"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.malisis.doors.MalisisDoors"
+    ],
+    "client": [
+      "net.malisis.doors.client.ClientSetup"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:jungle_door"
+    }
+  },
+  "result": {
+    "item": "malisisdoors:big_door_jungle_3x3",
+    "count": 1
+  }
+}

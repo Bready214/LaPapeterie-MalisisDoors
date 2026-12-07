@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "malisisdoors:block/door_factory"
+    },
+    "facing=east": {
+      "model": "malisisdoors:block/door_factory",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "malisisdoors:block/door_factory",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "malisisdoors:block/door_factory",
+      "y": 270
+    }
+  }
+}

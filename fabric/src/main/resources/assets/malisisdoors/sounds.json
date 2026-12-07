@@ -1,0 +1,80 @@
+{
+  "slidingdooro": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:slidingdooro"
+    ]
+  },
+  "jaildoor": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:jaildoor"
+    ]
+  },
+  "space_door_open": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:space_door_open"
+    ]
+  },
+  "space_door_close": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:space_door_close"
+    ]
+  },
+  "shoji_door": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:shoji"
+    ]
+  },
+  "rustyhatch_open": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:rustyhatch_open"
+    ]
+  },
+  "rustyhatch_close": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:rustyhatch_close"
+    ]
+  },
+  "carriage_opening": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:carriage_opening"
+    ]
+  },
+  "carriage_closing": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:carriage_closing"
+    ]
+  },
+  "carriage_closed": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:carriage_closed"
+    ]
+  },
+  "rustydoor_opening": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:rustydoor_opening"
+    ]
+  },
+  "rustydoor_closing": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:rustydoor_closing"
+    ]
+  },
+  "rustydoor_closed": {
+    "category": "block",
+    "sounds": [
+      "malisisdoors:rustydoor_closed"
+    ]
+  }
+}

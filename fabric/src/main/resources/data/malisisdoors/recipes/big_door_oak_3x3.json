@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:oak_door"
+    }
+  },
+  "result": {
+    "item": "malisisdoors:big_door_oak_3x3",
+    "count": 1
+  }
+}

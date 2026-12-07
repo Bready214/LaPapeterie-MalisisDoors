@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "malisisdoors:iron_door",
+    "malisisdoors:iron_trapdoor",
+    "malisisdoors:iron_sliding_door",
+    "malisisdoors:jail_door",
+    "malisisdoors:laboratory_door",
+    "malisisdoors:factory_door",
+    "malisisdoors:vertical_hatch",
+    "malisisdoors:sliding_trapdoor",
+    "malisisdoors:rusty_hatch",
+    "malisisdoors:rusty_ladder",
+    "malisisdoors:hitech_door",
+    "malisisdoors:door_factory",
+    "malisisdoors:big_door_iron_3x3",
+    "malisisdoors:big_door_rusty_3x3",
+    "malisisdoors:glass_door",
+    "malisisdoors:metal_door",
+    "malisisdoors:doorbell",
+    "malisisdoors:garage_door",
+    "malisisdoors:garage_door_windows",
+    "malisisdoors:garage_door_glass",
+    "malisisdoors:garage_door_tilt",
+    "malisisdoors:garage_door_roller"
+  ]
+}
