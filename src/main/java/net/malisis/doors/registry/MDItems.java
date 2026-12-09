@@ -36,6 +36,7 @@ public final class MDItems
 
 	public static final RegistryObject<Item> WOOD_SLIDING_DOOR, IRON_SLIDING_DOOR, JAIL_DOOR, LABORATORY_DOOR, FACTORY_DOOR, SHOJI_DOOR;
 	public static final RegistryObject<Item> ENTRANCE_DOOR, INTERIOR_DOOR, GLASS_DOOR, METAL_DOOR, CHALET_DOOR;
+	public static final RegistryObject<Item> AUTOMATIC_DOOR, SECURITY_DOOR, SERVICE_DOOR, FIRE_DOOR;
 	public static final RegistryObject<Item> SALOON_DOOR, VERTICAL_HATCH, CUSTOM_DOOR, SLIDING_TRAPDOOR, CAMO_FENCE_GATE, GARAGE_DOOR;
 	public static final RegistryObject<Item> RUSTY_HATCH, RUSTY_LADDER, RUSTY_HANDLE, HITECH_DOOR, FORCEFIELD_CONTROLLER, DOOR_FACTORY;
 	public static final RegistryObject<Item> DOOR_KEY, DOORBELL;
@@ -81,11 +82,17 @@ public final class MDItems
 		GLASS_DOOR = door("glass_door", MDBlocks.GLASS_DOOR, true);
 		METAL_DOOR = door("metal_door", MDBlocks.METAL_DOOR, true);
 		CHALET_DOOR = door("chalet_door", MDBlocks.CHALET_DOOR, true);
+		AUTOMATIC_DOOR = door("automatic_door", MDBlocks.AUTOMATIC_DOOR, true);
+		SECURITY_DOOR = door("security_door", MDBlocks.SECURITY_DOOR, true);
+		SERVICE_DOOR = door("service_door", MDBlocks.SERVICE_DOOR, true);
+		FIRE_DOOR = door("fire_door", MDBlocks.FIRE_DOOR, true);
 		SALOON_DOOR = door("saloon_door", MDBlocks.SALOON_DOOR, true);
 		VERTICAL_HATCH = ITEMS.register("vertical_hatch", () -> new RenderedItem.Door3D(MDBlocks.VERTICAL_HATCH.get(), new Item.Properties()));
 		TAB.add(VERTICAL_HATCH);
 		for (RegistryObject<MDoorBlock> c : MDBlocks.CURTAINS.values())
 			CURTAINS.add(door(c.getId().getPath(), c, true));
+		for (var c : MDBlocks.CURTAIN_PANELS.values())
+			CURTAINS.add(block(c.getId().getPath(), c, true));
 		CUSTOM_DOOR = ITEMS.register("custom_door", () -> new CustomDoorItem(MDBlocks.CUSTOM_DOOR.get(), new Item.Properties()));
 
 		SLIDING_TRAPDOOR = block("sliding_trapdoor", MDBlocks.SLIDING_TRAPDOOR, true);

@@ -54,6 +54,8 @@ public final class MDBlocks
 	/** Every block drawn by the door renderer (used for the block entity type). */
 	public static final List<RegistryObject<? extends MDoorBlock>> DOORS = new ArrayList<>();
 	public static final Map<DyeColor, RegistryObject<MDoorBlock>> CURTAINS = new LinkedHashMap<>();
+	/** Rideaux d'un bloc, reliables entre eux. */
+	public static final Map<DyeColor, RegistryObject<net.malisis.doors.block.CurtainPanelBlock>> CURTAIN_PANELS = new LinkedHashMap<>();
 	public static final List<RegistryObject<MTrapDoorBlock>> TRAPDOORS = new ArrayList<>();
 	public static final List<RegistryObject<MFenceGateBlock>> FENCE_GATES = new ArrayList<>();
 	public static final Map<BigDoorBlock.Type, RegistryObject<BigDoorBlock>> BIG_DOORS = new EnumMap<>(BigDoorBlock.Type.class);
@@ -61,6 +63,7 @@ public final class MDBlocks
 	public static final RegistryObject<MDoorBlock> WOOD_SLIDING_DOOR, IRON_SLIDING_DOOR, JAIL_DOOR, LABORATORY_DOOR, FACTORY_DOOR, SHOJI_DOOR;
 	public static final RegistryObject<MDoorBlock> SALOON_DOOR, VERTICAL_HATCH, CUSTOM_DOOR;
 	public static final RegistryObject<MDoorBlock> ENTRANCE_DOOR, INTERIOR_DOOR, GLASS_DOOR, METAL_DOOR, CHALET_DOOR;
+	public static final RegistryObject<MDoorBlock> AUTOMATIC_DOOR, SECURITY_DOOR, SERVICE_DOOR, FIRE_DOOR;
 	public static final RegistryObject<MTrapDoorBlock> SLIDING_TRAPDOOR;
 	public static final RegistryObject<MFenceGateBlock> CAMO_FENCE_GATE;
 	public static final RegistryObject<GarageDoorBlock> GARAGE_DOOR;
@@ -166,6 +169,14 @@ public final class MDBlocks
 				new DoorDescriptor().sound("iron_door").openingTime(10).model("metal_door"));
 		CHALET_DOOR = modDoor("chalet_door", wood(3), BlockSetType.SPRUCE,
 				new DoorDescriptor().sound("vanilla_door").openingTime(10).model("chalet_door"));
+		AUTOMATIC_DOOR = modDoor("automatic_door", metal(3), BlockSetType.IRON, new DoorDescriptor().movement("sliding_door").sound("glass_door")
+				.openingTime(8).model("automatic_door").translucent().proximity().autoClose(40));
+		SECURITY_DOOR = modDoor("security_door", metal(25), BlockSetType.IRON, new DoorDescriptor().movement("vault_door").sound("pneumatic_door")
+				.openingTime(20).model("security_door"));
+		SERVICE_DOOR = modDoor("service_door", metal(4), BlockSetType.IRON,
+				new DoorDescriptor().sound("iron_door").openingTime(9).model("service_door").translucent().autoClose(60));
+		FIRE_DOOR = modDoor("fire_door", metal(5), BlockSetType.IRON,
+				new DoorDescriptor().sound("iron_door").openingTime(10).model("fire_door").autoClose(60));
 
 		for (DyeColor color : DyeColor.values())
 		{
@@ -173,6 +184,9 @@ public final class MDBlocks
 					.model("curtain", "block/curtain_3d/" + color.getName());
 			CURTAINS.put(color, modDoor("curtain_" + color.getName(), doorProps(color.getMapColor(), 2, SoundType.WOOL).ignitedByLava(),
 					BlockSetType.OAK, d));
+			CURTAIN_PANELS.put(color, BLOCKS.register("curtain_panel_" + color.getName(), () -> new net.malisis.doors.block.CurtainPanelBlock(
+					BlockBehaviour.Properties.of().mapColor(color.getMapColor()).strength(0.5F).sound(SoundType.WOOL).noCollission().noOcclusion()
+							.ignitedByLava().pushReaction(PushReaction.DESTROY))));
 		}
 
 		SALOON_DOOR = BLOCKS.register("saloon_door", () -> new SaloonDoorBlock(wood(2.5F),

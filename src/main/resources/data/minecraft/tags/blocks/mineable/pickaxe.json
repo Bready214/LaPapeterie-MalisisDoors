@@ -22,6 +22,10 @@
     "malisisdoors:garage_door_windows",
     "malisisdoors:garage_door_glass",
     "malisisdoors:garage_door_tilt",
-    "malisisdoors:garage_door_roller"
+    "malisisdoors:garage_door_roller",
+    "malisisdoors:automatic_door",
+    "malisisdoors:security_door",
+    "malisisdoors:service_door",
+    "malisisdoors:fire_door"
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "malisisdoors:block/curtain_panel/template_right_0",
+  "textures": {
+    "cloth": "malisisdoors:block/curtain_panel/purple"
+  }
+}

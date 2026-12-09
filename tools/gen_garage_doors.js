@@ -4,7 +4,7 @@
 // vue de dedans pour « _inside » (donc en miroir : une fenêtre à u côté rue est à 1 - u côté garage).
 // Portes sectionnelles : un bloc = deux panneaux (v 0..0.5 et 0.5..1). Rideau métallique : lames de 1/8 de bloc (raccord vertical).
 // Les vitres ont un alpha < 255 (rendu translucide : on voit au travers).
-// Niveaux : very_low 16, low 32, défaut 64, high 128, very_high 256, ultra 512, realistic 512 avec usure, grain et rayures.
+// Niveaux : very_low 32, low 32, défaut 64, high 64, very_high 128, ultra 256, realistic 512 avec usure, grain et rayures.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +12,7 @@ const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..', 'src/main/resources');
 const LEVELS = [
-	['very_low', 16], ['low', 32], [null, 64], ['high', 128], ['very_high', 256], ['ultra', 512], ['realistic', 512]];
+	['very_low', 32], ['low', 32], [null, 64], ['high', 64], ['very_high', 128], ['ultra', 256], ['realistic', 512]];
 
 //#region PNG
 const CRC = (() =>

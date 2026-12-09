@@ -119,6 +119,18 @@ public class DoorDescriptor
 		return this;
 	}
 
+	public DoorDescriptor proximity()
+	{
+		proximityDetection = true;
+		return this;
+	}
+
+	public DoorDescriptor autoClose(int ticks)
+	{
+		setAutoCloseTime(ticks);
+		return this;
+	}
+
 	public DoorDescriptor translucent()
 	{
 		translucent = true;

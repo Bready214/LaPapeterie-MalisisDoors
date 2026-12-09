@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "malisisdoors:iron_door"
+    "malisisdoors:iron_door",
+    "malisisdoors:automatic_door",
+    "malisisdoors:security_door",
+    "malisisdoors:service_door",
+    "malisisdoors:fire_door"
   ]
 }

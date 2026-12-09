@@ -18,8 +18,12 @@ const PREVIEW = path.join(ROOT, 'build/realistic_doors');
 const S = 64;
 // Niveau « Réaliste » (La Papeterie - Qualité) : REAL=1 dessine les mêmes portes en 512x512 (K = 8 pixels fins par pixel),
 // dans lapapeterie_quality/realistic/ ; les modèles OBJ et les icônes ne changent pas.
-const K = process.env.REAL ? 8 : 1;
-const OUT_ASSETS = K > 1 ? path.join(ROOT, 'src/main/resources/lapapeterie_quality/realistic/assets/malisisdoors') : null;
+// Niveaux de La Papeterie - Qualité, chacun dessiné directement à sa résolution (pas d'agrandissement) :
+// LEVEL=realistic|ultra|very_high|high|low|very_low (sans LEVEL : texture de base 64 px, modèles OBJ et icônes).
+const LEVEL_K = { realistic: 8, ultra: 4, very_high: 2, high: 1, low: 0.5, very_low: 0.5 };
+const LEVEL = process.env.REAL ? 'realistic' : process.env.LEVEL || '';
+const K = LEVEL ? LEVEL_K[LEVEL] : 1;
+const OUT_ASSETS = LEVEL ? path.join(ROOT, 'src/main/resources/lapapeterie_quality', LEVEL, 'assets/malisisdoors') : null;
 
 //#region utilitaires
 function rng(seed)
@@ -64,8 +68,8 @@ class Canvas
 	/** Pixel logique (bloc de k x k pixels fins). */
 	set(x, y, c, a = 255)
 	{
-		for (let j = 0; j < this.k; j++)
-			for (let i = 0; i < this.k; i++)
+		for (let j = 0; j < Math.max(1, this.k); j++)
+			for (let i = 0; i < Math.max(1, this.k); i++)
 				this.setF(x * this.k + i, y * this.k + j, c, a);
 	}
 	get(x, y)
@@ -74,12 +78,13 @@ class Canvas
 	}
 	shade(x, y, k)
 	{
-		for (let j = 0; j < this.k; j++)
-			for (let i = 0; i < this.k; i++)
+		for (let j = 0; j < Math.max(1, this.k); j++)
+			for (let i = 0; i < Math.max(1, this.k); i++)
 				this.shadeF(x * this.k + i, y * this.k + j, k);
 	}
 	setF(x, y, c, a = 255)
 	{
+		x = Math.floor(x); y = Math.floor(y);
 		if (x < 0 || y < 0 || x >= this.w || y >= this.h)
 			return;
 		const i = (y * this.w + x) * 4;
@@ -90,11 +95,13 @@ class Canvas
 	}
 	getF(x, y)
 	{
+		x = Math.max(0, Math.min(this.w - 1, Math.floor(x))); y = Math.max(0, Math.min(this.h - 1, Math.floor(y)));
 		const i = (y * this.w + x) * 4;
 		return [this.d[i], this.d[i + 1], this.d[i + 2], this.d[i + 3]];
 	}
 	shadeF(x, y, k)
 	{
+		x = Math.floor(x); y = Math.floor(y);
 		if (x < 0 || y < 0 || x >= this.w || y >= this.h)
 			return;
 		const i = (y * this.w + x) * 4;
@@ -1503,12 +1510,12 @@ function build(door)
 	//chemins : obj/<obj>.obj, textures/<tex>.png, textures/<icon>.png (icon null = item vanilla, pas d'icône)
 	const objName = door.obj || door.name, tex = door.tex || 'block/' + door.name;
 	const iconPath = door.icon === undefined ? 'item/' + door.name : door.icon;
-	if (K > 1)
+	if (LEVEL)
 	{
 		const f = path.join(OUT_ASSETS, 'textures', tex + '.png');
 		fs.mkdirSync(path.dirname(f), { recursive: true });
 		fs.writeFileSync(f, cv.png());
-		if (door.cubes.some(rod))
+		if (LEVEL === 'realistic' && door.cubes.some(rod))
 		{
 			const o = path.join(OUT_ASSETS, 'obj', objName + '.obj');
 			fs.mkdirSync(path.dirname(o), { recursive: true });
@@ -1532,6 +1539,113 @@ function build(door)
 		JSON.stringify({ name: door.name, texture: 'data:image/png;base64,' + png.toString('base64'), cubes: preview }));
 	console.log(door.name + ' : ' + door.cubes.length + ' cubes');
 }
+
+//#region nouvelles portes (gare, aéroport, sécurité, service, incendie)
+//porte automatique de gare / aéroport : vantail tout verre, profilés alu fins, bande de signalisation
+DOORS.push({
+	name: 'automatic_door', translucent: true,
+	patches: { edge: brushed('#aeb3b8', 21), metal2: metal('#6c7177', 22, 0.3), glassEdge: (c, r) => [130, 175, 170, 200], dark: paint('#1d1f22', 23) },
+	cubes: [
+		{ f: [0, 0, 0.75], t: [1.25, 32, 2.25], proj: true, mat: 'edge' }, { f: [14.75, 0, 0.75], t: [16, 32, 2.25], proj: true, mat: 'edge' },
+		{ f: [1.25, 0, 0.75], t: [14.75, 1.5, 2.25], proj: true, mat: 'edge' }, { f: [1.25, 30.5, 0.75], t: [14.75, 32, 2.25], proj: true, mat: 'edge' },
+		{ f: [1.25, 1.5, 1.3], t: [14.75, 30.5, 1.7], proj: true, mat: 'glassEdge' },
+		{ f: [14.6, 1.5, 1.1], t: [14.75, 30.5, 1.9], mat: 'dark' }],
+	paint(cv)
+	{
+		fillArea(cv, area(0, 0, 16, 32), brushed('#aeb3b8', 21));
+		groove(cv, area(0.3, 0.3, 15.7, 31.7));
+		const g = area(1.25, 1.5, 14.75, 30.5);
+		fillArea(cv, g, glass('#d4ecef', 24, 60));
+		for (const y of [13, 14.5]) fillArea(cv, area(1.25, y, 14.75, y + 0.6), (c, r) => [240, 245, 245, 215]);
+		fillArea(cv, area(2, 13.6, 14, 14.4), (c, r) => [235, 190, 40, 230]); //bande jaune
+	}
+});
+
+//porte de sécurité blindée : acier épais, renforts, pavé numérique et voyant
+DOORS.push({
+	name: 'security_door',
+	patches: { edge: brushed('#5d6166', 31), metal: metal('#c9cdd1', 32, 0.6), metal2: metal('#3a3d41', 33, 0.3), dark: paint('#141516', 34), edge2: metal('#2fae4a', 35, 0.2) },
+	cubes: (() =>
+	{
+		const c = [{ f: [0, 0, 0], t: [16, 32, 3.5], proj: true, mat: 'edge' }];
+		for (const y of [5, 26]) { c.push({ f: [1, y, -0.4], t: [15, y + 1.5, 0], proj: true, mat: 'metal2' }); c.push({ f: [1, y, 3.5], t: [15, y + 1.5, 3.9], proj: true, mat: 'metal2' }); }
+		c.push({ f: [11.5, 15, -0.6], t: [14.5, 19.5, 0], mat: 'dark' });
+		c.push({ f: [12.5, 19.6, -0.4], t: [13.5, 20.3, 0], mat: 'edge2' });
+		c.push({ f: [12.2, 12.5, -1.4], t: [14, 13.5, 0], mat: 'metal' });
+		c.push({ f: [12.2, 12.5, 3.5], t: [14, 13.5, 4.9], mat: 'metal' });
+		for (const y of [3, 15, 27]) c.push({ f: [-0.6, y, 2.6], t: [0.4, y + 3, 3.6], mat: 'metal2' });
+		return c;
+	})(),
+	paint(cv)
+	{
+		fillArea(cv, area(0, 0, 16, 32), brushed('#5d6166', 31));
+		groove(cv, area(0.5, 0.5, 15.5, 31.5));
+		raisedPanel(cv, area(1.5, 8, 14.5, 24), brushed('#666a70', 36), 2);
+		for (const y of [5, 26]) fillArea(cv, area(1, y, 15, y + 1.5), metal('#3a3d41', 33, 0.2));
+		const k = area(11.5, 15, 14.5, 19.5);
+		fillArea(cv, k, paint('#141516', 34));
+		for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const a = area(11.8 + i * 0.95, 15.3 + j * 1.05, 12.5 + i * 0.95, 16.1 + j * 1.05); fillArea(cv, a, metal('#b8bcc0', 37, 0.2)); }
+		fillArea(cv, area(12.5, 19.6, 13.5, 20.3), (c, r) => [60, 220, 90, 255]);
+	}
+});
+
+//porte de service « Personnel autorisé » : peinte gris clair, hublot rond, plaque, ferme-porte
+DOORS.push({
+	name: 'service_door', translucent: true,
+	patches: { edge: paint('#c4c8c6', 41, 0.04), metal: metal('#bfc3c6', 42, 0.5), metal2: metal('#6e7275', 43, 0.3), glassEdge: (c, r) => [120, 160, 160, 210] },
+	cubes: (() =>
+	{
+		const c = [];
+		c.push({ f: [0, 0, 0.5], t: [16, 19, 2.5], proj: true, mat: 'edge' }, { f: [0, 27, 0.5], t: [16, 32, 2.5], proj: true, mat: 'edge' });
+		c.push({ f: [0, 19, 0.5], t: [4, 27, 2.5], proj: true, mat: 'edge' }, { f: [12, 19, 0.5], t: [16, 27, 2.5], proj: true, mat: 'edge' });
+		c.push({ f: [4, 19, 1.3], t: [12, 27, 1.7], proj: true, mat: 'glassEdge' });
+		c.push({ f: [13.7, 15.6, -1.2], t: [14.5, 16.4, 0.5], mat: 'metal' }, { f: [10.8, 15.6, -1.8], t: [14.5, 16.4, -1.2], mat: 'metal' });
+		c.push({ f: [13.7, 15.6, 2.5], t: [14.5, 16.4, 4.2], mat: 'metal' }, { f: [10.8, 15.6, 4.2], t: [14.5, 16.4, 4.8], mat: 'metal' });
+		c.push({ f: [1, 29.2, -1.0], t: [6, 30.8, 0.5], mat: 'metal2' });
+		for (const y of [3, 15, 27]) c.push({ f: [-0.5, y, 2.2], t: [0.5, y + 3, 3.2], mat: 'metal2' });
+		return c;
+	})(),
+	paint(cv)
+	{
+		fillArea(cv, area(0, 0, 16, 32), paint('#c4c8c6', 41, 0.04));
+		groove(cv, area(0.4, 0.4, 15.6, 31.6));
+		const g = area(4, 19, 12, 27), cx = (g[0] + g[2]) / 2, cy = (g[1] + g[3]) / 2, R = (g[2] - g[0]) / 2;
+		for (let r = g[1]; r < g[3]; r++) for (let c = g[0]; c < g[2]; c++)
+		{
+			const d = Math.hypot(c + 0.5 - cx, r + 0.5 - cy) / R;
+			if (d < 0.8) cv.set(c, r, [205, 225, 228], 90); else if (d < 1) cv.set(c, r, [70, 74, 78], 255); else cv.set(c, r, [196, 200, 198], 255);
+		}
+		fillArea(cv, area(4, 13, 12, 15.5), (c, r) => [190, 40, 35, 255]); //plaque « Personnel autorisé »
+		line(cv, colOf(5), rowOf(14.4), colOf(11), rowOf(14.1), 1.6);
+		fillArea(cv, area(0.75, 0.5, 15.25, 4), brushed('#b3b7ba', 44));
+	}
+});
+
+//porte coupe-feu rouge avec barre anti-panique
+DOORS.push({
+	name: 'fire_door',
+	patches: { edge: paint('#a8241e', 51, 0.04), metal: metal('#c9cdd1', 52, 0.6), metal2: metal('#5d6164', 53, 0.3), edge2: metal('#2e8b46', 54, 0.2) },
+	cubes: (() =>
+	{
+		const c = [{ f: [0, 0, 0.5], t: [16, 32, 3], proj: true, mat: 'edge' }];
+		c.push({ f: [1.5, 13.4, -1.2], t: [3, 15.6, 0.5], mat: 'metal' }, { f: [12.5, 13, -1.6], t: [15.2, 16, 0.5], mat: 'metal' });
+		c.push({ f: [3, 13.9, -1.0], t: [12.5, 15.1, -0.2], mat: 'metal' });
+		c.push({ f: [1, 29.2, -1.2], t: [6.5, 30.8, 0.5], mat: 'metal2' });
+		for (const y of [3, 15, 27]) c.push({ f: [-0.5, y, 2.4], t: [0.5, y + 3, 3.4], mat: 'metal2' });
+		return c;
+	})(),
+	paint(cv)
+	{
+		fillArea(cv, area(0, 0, 16, 32), paint('#a8241e', 51, 0.04));
+		groove(cv, area(0.4, 0.4, 15.6, 31.6));
+		fillArea(cv, area(4, 20, 12, 24), (c, r) => [235, 235, 230, 255]); //plaque « Porte coupe-feu »
+		line(cv, colOf(5), rowOf(21.5), colOf(11), rowOf(21.2), 2.2);
+		line(cv, colOf(5), rowOf(22.8), colOf(9), rowOf(22.5), 2.2);
+		fillArea(cv, area(6, 16.5, 10, 18), (c, r) => [40, 140, 70, 255]);
+		fillArea(cv, area(0.75, 0.5, 15.25, 4), brushed('#b3b7ba', 55));
+	}
+});
+//#end
 
 const only = process.argv[2];
 for (const d of DOORS)
